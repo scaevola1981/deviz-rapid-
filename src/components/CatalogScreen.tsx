@@ -105,64 +105,59 @@ export function CatalogScreen() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-4">
-      <div className="rounded-lg border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <div className="flex flex-col gap-3 border-b border-[#E2E8F0] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div>
-            <h1 id={headingId} className="text-lg font-bold tracking-tight text-[#0F172A]">
-              Catalog Materiale & Manoperă
-            </h1>
-            <p className="text-sm text-[#64748B]">
-              <span className="font-num">{catalog.length}</span>{' '}
-              {catalog.length === 1 ? 'reper salvat' : 'repere salvate'} offline.
-            </p>
-          </div>
+      <div className="flex flex-col gap-3 rounded-xl border-2 border-[#B8CAE6] bg-white/90 p-4">
+        <header className="flex flex-col gap-0.5">
+          <h1 id={headingId} className="font-display text-[30px] leading-[34px] text-[#00246D]">
+            Catalog Materiale & Manoperă
+          </h1>
+          <p className="font-body text-[15px] text-[#4A5D8A]">
+            {catalog.length} {catalog.length === 1 ? 'reper salvat' : 'repere salvate'} offline.
+          </p>
+        </header>
 
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Adaugă reper
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenAdd}
+          className="font-label inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-4 text-[16px] text-white transition-colors hover:bg-[#1B3B8B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B5598]"
+        >
+          <Plus className="h-5 w-5" aria-hidden="true" />
+          Adaugă reper
+        </button>
 
-        <search className="space-y-3 border-b border-[#E2E8F0] p-4 sm:px-5">
-          <div className="space-y-1.5">
+        <search className="flex flex-col gap-3 pt-1">
+          <div className="relative">
             <label htmlFor={searchId} className="visually-hidden">
               Caută în catalog
             </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-                aria-hidden="true"
-              />
-              <input
-                id={searchId}
-                name="catalogSearch"
-                type="search"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Caută (ex: teava, priza, cablu, centrala)..."
-                className="min-h-11 w-full rounded-[6px] border border-[#CBD5E1] bg-white pr-10 pl-10 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label="Șterge căutarea"
-                  className="absolute top-1/2 right-1 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#2563EB]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A5D8A]"
+              aria-hidden="true"
+            />
+            <input
+              id={searchId}
+              name="catalogSearch"
+              type="search"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Caută (ex: țeavă, priză, cablu, centrală)..."
+              className="font-body min-h-11 w-full rounded-xl border-2 border-[#B8CAE6] bg-white pr-10 pl-10 text-[16px] text-[#00246D] placeholder:text-[#4A5D8A]/70 focus-visible:border-[#00246D] focus-visible:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Șterge căutarea"
+                className="absolute top-1/2 right-1 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#4A5D8A] hover:text-[#00246D]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
-          <div className="flex gap-5 pt-1">
+          <div className="flex items-center gap-4 border-b border-[#B8CAE6]">
             {(
               [
                 { id: 'toate', label: 'Toate', count: counts.toate },
@@ -177,16 +172,13 @@ export function CatalogScreen() {
                   type="button"
                   onClick={() => setFilter(option.id)}
                   aria-pressed={isActive}
-                  className={`inline-flex items-center gap-1.5 border-b-2 pb-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  className={`font-label whitespace-nowrap border-b-2 pb-2 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-[#3B5598] ${
                     isActive
-                      ? 'border-[#2563EB] font-semibold text-[#0F172A]'
-                      : 'border-transparent font-medium text-[#64748B] hover:text-[#0F172A]'
+                      ? 'border-[#00246D] text-[#00246D]'
+                      : 'border-transparent text-[#4A5D8A] hover:text-[#00246D]'
                   }`}
                 >
-                  <span>{option.label}</span>
-                  <span className="font-num text-xs text-[#64748B]">
-                    {option.count}
-                  </span>
+                  {option.label} <span className="font-num">{option.count}</span>
                 </button>
               );
             })}
@@ -194,12 +186,12 @@ export function CatalogScreen() {
         </search>
 
         {filteredItems.length === 0 ? (
-          <div className="p-8 text-center">
-            <Package className="mx-auto h-9 w-9 text-[#94A3B8]" aria-hidden="true" />
-            <p className="mt-3 text-base font-semibold text-[#0F172A]">
+          <div className="flex flex-col items-center rounded-xl border-2 border-dashed border-[#B8CAE6] bg-[#F6F9FE]/60 px-4 py-6 text-center">
+            <Package className="h-9 w-9 text-[#4A5D8A]" aria-hidden="true" />
+            <p className="font-title mt-2 text-[20px] text-[#00246D]">
               Niciun reper găsit
             </p>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="font-body mt-1 text-[15px] text-[#4A5D8A]">
               {query || filter !== 'toate'
                 ? 'Încearcă un alt termen de căutare sau schimbă filtrul de categorie.'
                 : 'Catalogul este gol. Adaugă primul material sau serviciu de manoperă.'}
@@ -209,7 +201,7 @@ export function CatalogScreen() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="min-h-10 rounded-md border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="font-label min-h-10 rounded-xl border-2 border-[#3B5598] bg-white px-4 text-[15px] text-[#00246D] hover:bg-[#F6F9FE]"
                 >
                   Resetează căutarea
                 </button>
@@ -217,14 +209,14 @@ export function CatalogScreen() {
               <button
                 type="button"
                 onClick={handleOpenAdd}
-                className="min-h-10 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-blue-700"
+                className="font-label min-h-10 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-4 text-[15px] text-white hover:bg-[#1B3B8B]"
               >
                 + Adaugă reper
               </button>
             </div>
           </div>
         ) : (
-          <ul className="divide-y divide-[#E2E8F0]" aria-label="Lista de repere din catalog">
+          <ul className="divide-y divide-dashed divide-[#B8CAE6]" aria-label="Lista de repere din catalog">
             {filteredItems.map((item) => {
               const isMaterial = item.category === 'material';
               const Icon = isMaterial ? Package : Wrench;
@@ -232,20 +224,20 @@ export function CatalogScreen() {
               return (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
+                  className="flex items-center justify-between gap-2 py-3"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-sm font-semibold leading-snug text-[#0F172A]">
+                    <p className="font-title text-[18px] leading-snug text-[#00246D]">
                       {item.name}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-label inline-flex items-center gap-1 rounded-full border border-[#B8CAE6] bg-[#E4EBFA] px-2 py-0.5 text-[12px] text-[#1B3B8B]">
                         <Icon className="h-3 w-3" aria-hidden="true" />
                         {CATEGORY_LABELS[item.category]}
                       </span>
-                      <span className="font-num text-sm font-semibold text-[#0F172A]">
+                      <span className="font-body font-num text-[16px] text-[#00246D]">
                         {formatCurrency(item.basePrice)}
-                        <span className="font-sans text-xs font-normal text-[#64748B]">
+                        <span className="text-[#4A5D8A]">
                           {' '}
                           / {UNIT_LABELS[item.unit]}
                         </span>
@@ -258,7 +250,7 @@ export function CatalogScreen() {
                       type="button"
                       onClick={() => handleOpenEdit(item)}
                       aria-label={`Editează ${item.name}`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#B8CAE6] bg-white text-[#00246D] transition-colors hover:border-[#00246D]"
                     >
                       <Pencil className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -266,7 +258,7 @@ export function CatalogScreen() {
                       type="button"
                       onClick={() => setItemToDelete(item)}
                       aria-label={`Șterge ${item.name}`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#B8CAE6] bg-white text-[#BA1A1A] transition-colors hover:border-[#BA1A1A] hover:bg-[#FFDAD6]/40"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -294,33 +286,30 @@ export function CatalogScreen() {
           }
           setItemToDelete(null);
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-[#E2E8F0] bg-white p-5 text-[#0F172A] shadow-lg"
+        className="math-paper m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border-2 border-[#00246D] bg-white p-5 text-[#0F214D]"
       >
-        <h1 id={deleteTitleId} className="text-base font-bold text-[#0F172A]">
+        <h1 id={deleteTitleId} className="font-display text-[28px] leading-tight text-[#00246D]">
           Ștergi reperul?
         </h1>
-        <p className="mt-2 text-sm text-[#64748B]">
+        <p className="font-body mt-2 text-[16px] text-[#4A5D8A]">
           Reperul{' '}
-          <strong className="font-semibold text-[#0F172A]">
-            {itemToDelete?.name}
-          </strong>{' '}
-          va fi eliminat din catalog. Ofertele existente rămân neschimbate.
+          <strong className="text-[#00246D]">{itemToDelete?.name}</strong> va fi eliminat din catalog. Ofertele existente rămân neschimbate.
         </p>
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-5 flex gap-2 border-t border-dashed border-[#B8CAE6] pt-4">
           <button
             type="button"
             autoFocus
             onClick={() => setItemToDelete(null)}
-            className="min-h-10 rounded-md border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            className="font-label min-h-11 flex-1 rounded-xl border-2 border-[#3B5598] bg-white px-4 text-[16px] text-[#00246D] hover:bg-[#F6F9FE]"
           >
             Anulează
           </button>
           <button
             type="button"
             onClick={handleConfirmDelete}
-            className="min-h-10 rounded-md bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+            className="font-label min-h-11 flex-1 rounded-xl border-2 border-[#BA1A1A] bg-[#BA1A1A] px-4 text-[16px] text-white hover:bg-[#93000A]"
           >
-            Șterge reperul
+            Șterge
           </button>
         </div>
       </dialog>

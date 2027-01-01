@@ -178,18 +178,18 @@ export function ManualLineModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
+      className="math-paper m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-xl border-2 border-[#00246D] bg-[#FDFEFF] p-0 text-[#0F214D] shadow-none"
     >
       <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h1 id={titleId} className="text-lg font-bold text-slate-900">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-[#B8CAE6] bg-white/85 px-5 py-3.5">
+          <h1 id={titleId} className="font-display text-[28px] leading-none font-bold text-[#00246D]">
             {editingLine ? 'Editează detalii linie' : 'Adaugă linie manuală'}
           </h1>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Închide"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-transparent text-[#4A5D8A] transition-colors hover:border-[#B8CAE6] hover:bg-[#E4EBFA] hover:text-[#00246D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -197,8 +197,8 @@ export function ManualLineModal({
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5">
           <div className="space-y-1.5">
-            <label htmlFor={nameId} className="block text-sm font-semibold text-slate-800">
-              Denumire reper <span className="text-rose-600" aria-hidden="true">*</span>
+            <label htmlFor={nameId} className="block text-sm font-normal text-[#00246D]">
+              Denumire reper <span className="text-[#BA1A1A]" aria-hidden="true">*</span>
             </label>
             <input
               ref={nameRef}
@@ -216,19 +216,19 @@ export function ManualLineModal({
               aria-invalid={errors.name ? 'true' : undefined}
               aria-describedby={errors.name ? `${nameId}-error` : undefined}
               placeholder="Ex: Tub copex 20mm"
-              className={`min-h-12 w-full rounded-xl border px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-                errors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+              className={`min-h-12 w-full rounded-xl border-2 px-3.5 text-base text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
+                errors.name ? 'border-[#BA1A1A] bg-[#BA1A1A]/5' : 'border-[#B8CAE6] bg-white'
               }`}
             />
             {errors.name && (
-              <p id={`${nameId}-error`} className="text-sm font-medium text-rose-700">
+              <p id={`${nameId}-error`} className="text-sm font-normal text-[#BA1A1A]">
                 {errors.name}
               </p>
             )}
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold text-slate-800">Categorie</legend>
+            <legend className="text-sm font-normal text-[#00246D]">Categorie</legend>
             <div className="grid grid-cols-2 gap-2.5">
               {(['material', 'manopera'] as const).map((cat) => {
                 const isSelected = category === cat;
@@ -236,12 +236,10 @@ export function ManualLineModal({
                 return (
                   <label
                     key={cat}
-                    className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700 ${
+                    className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#00246D] ${
                       isSelected
-                        ? cat === 'material'
-                          ? 'border-blue-700 bg-blue-50 text-blue-900'
-                          : 'border-amber-600 bg-amber-50 text-amber-900'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                        : 'border-[#B8CAE6] bg-white text-[#4A5D8A] hover:bg-[#F6F9FE]'
                     }`}
                   >
                     <input
@@ -261,7 +259,7 @@ export function ManualLineModal({
           </fieldset>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold text-slate-800">
+            <legend className="text-sm font-normal text-[#00246D]">
               Unitate de măsură
             </legend>
             <div className="grid grid-cols-5 gap-2">
@@ -270,10 +268,10 @@ export function ManualLineModal({
                 return (
                   <label
                     key={option}
-                    className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-1 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700 ${
+                    className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-2 px-1 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#00246D] ${
                       isSelected
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                        : 'border-[#B8CAE6] bg-white text-[#4A5D8A] hover:bg-[#F6F9FE]'
                     }`}
                   >
                     <input
@@ -293,7 +291,7 @@ export function ManualLineModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <label htmlFor={qtyId} className="block text-sm font-semibold text-slate-800">
+              <label htmlFor={qtyId} className="block text-sm font-normal text-[#00246D]">
                 Cantitate ({UNIT_LABELS[unit]})
               </label>
               <input
@@ -309,17 +307,17 @@ export function ManualLineModal({
                   if (errors.quantity) setErrors((prev) => ({ ...prev, quantity: undefined }));
                 }}
                 aria-invalid={errors.quantity ? 'true' : undefined}
-                className={`min-h-12 w-full rounded-xl border px-3 text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-                  errors.quantity ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+                className={`font-num min-h-12 w-full rounded-xl border-2 px-3 text-base text-[#0F214D] focus-visible:border-[#00246D] focus-visible:outline-none ${
+                  errors.quantity ? 'border-[#BA1A1A] bg-[#BA1A1A]/5' : 'border-[#B8CAE6] bg-white'
                 }`}
               />
               {errors.quantity && (
-                <p className="text-xs font-medium text-rose-700">{errors.quantity}</p>
+                <p className="text-xs text-[#BA1A1A]">{errors.quantity}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={priceId} className="block text-sm font-semibold text-slate-800">
+              <label htmlFor={priceId} className="block text-sm font-normal text-[#00246D]">
                 Preț bază (RON)
               </label>
               <input
@@ -338,19 +336,19 @@ export function ManualLineModal({
                 }}
                 aria-invalid={errors.baseUnitPrice ? 'true' : undefined}
                 placeholder="Ex: 25,00"
-                className={`min-h-12 w-full rounded-xl border px-3 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
+                className={`font-num min-h-12 w-full rounded-xl border-2 px-3 text-base text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
                   errors.baseUnitPrice
-                    ? 'border-rose-500 bg-rose-50/40'
-                    : 'border-slate-300 bg-white'
+                    ? 'border-[#BA1A1A] bg-[#BA1A1A]/5'
+                    : 'border-[#B8CAE6] bg-white'
                 }`}
               />
               {errors.baseUnitPrice && (
-                <p className="text-xs font-medium text-rose-700">{errors.baseUnitPrice}</p>
+                <p className="text-xs text-[#BA1A1A]">{errors.baseUnitPrice}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={markupId} className="block text-sm font-semibold text-slate-800">
+              <label htmlFor={markupId} className="block text-sm font-normal text-[#00246D]">
                 Adaos ascuns (%)
               </label>
               <input
@@ -367,34 +365,34 @@ export function ManualLineModal({
                   }
                 }}
                 aria-invalid={errors.markupPercent ? 'true' : undefined}
-                className={`min-h-12 w-full rounded-xl border px-3 text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
+                className={`font-num min-h-12 w-full rounded-xl border-2 px-3 text-base text-[#0F214D] focus-visible:border-[#00246D] focus-visible:outline-none ${
                   errors.markupPercent
-                    ? 'border-rose-500 bg-rose-50/40'
-                    : 'border-slate-300 bg-white'
+                    ? 'border-[#BA1A1A] bg-[#BA1A1A]/5'
+                    : 'border-[#B8CAE6] bg-white'
                 }`}
               />
               {errors.markupPercent && (
-                <p className="text-xs font-medium text-rose-700">{errors.markupPercent}</p>
+                <p className="text-xs text-[#BA1A1A]">{errors.markupPercent}</p>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs">
+          <div className="grid grid-cols-3 gap-2 rounded-xl border-2 border-dashed border-[#B8CAE6] bg-[#F6F9FE]/90 p-3 text-center text-xs">
             <div>
-              <p className="text-slate-500">Preț client / {UNIT_LABELS[unit]}</p>
-              <p className="mt-0.5 text-sm font-bold text-slate-900">
+              <p className="text-[#4A5D8A]">Preț client / {UNIT_LABELS[unit]}</p>
+              <p className="font-num mt-0.5 text-sm text-[#00246D]">
                 {formatCurrency(preview.clientUnitPrice)}
               </p>
             </div>
             <div>
-              <p className="text-slate-500">Total linie</p>
-              <p className="mt-0.5 text-sm font-bold text-slate-900">
+              <p className="text-[#4A5D8A]">Total linie</p>
+              <p className="font-num mt-0.5 text-sm text-[#00246D]">
                 {formatCurrency(preview.clientTotal)}
               </p>
             </div>
             <div>
-              <p className="text-emerald-700">Profit adaos</p>
-              <p className="mt-0.5 text-sm font-bold text-emerald-700">
+              <p className="text-[#1E6B43]">Profit adaos</p>
+              <p className="font-num mt-0.5 text-sm text-[#1E6B43]">
                 +{formatCurrency(preview.markupProfit)}
               </p>
             </div>
@@ -403,30 +401,30 @@ export function ManualLineModal({
           {!editingLine && (
             <label
               htmlFor={saveToCatalogId}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-800"
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-[#B8CAE6] bg-white/90 px-3.5 text-sm text-[#0F214D]"
             >
               <input
                 id={saveToCatalogId}
                 type="checkbox"
                 checked={saveToCatalog}
                 onChange={(e) => setSaveToCatalog(e.target.checked)}
-                className="h-5 w-5 rounded accent-blue-700"
+                className="h-5 w-5 rounded accent-[#00246D]"
               />
               <span>Salvează acest reper și în Catalog pentru oferte viitoare</span>
             </label>
           )}
 
-          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t-2 border-dashed border-[#B8CAE6] pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={handleClose}
-              className="min-h-12 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="min-h-12 rounded-xl border-2 border-[#3B5598] bg-white px-5 text-sm text-[#00246D] transition-colors hover:bg-[#E4EBFA]"
             >
               Anulează
             </button>
             <button
               type="submit"
-              className="min-h-11 rounded-md bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-blue-700"
+              className="min-h-12 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-5 text-sm text-white transition-colors hover:bg-[#1B3B8B]"
             >
               {editingLine ? 'Actualizează linia' : 'Adaugă linia'}
             </button>

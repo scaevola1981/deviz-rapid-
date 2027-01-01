@@ -121,23 +121,22 @@ export function QuotesScreen({
 
   return (
     <section aria-labelledby={headingId} className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-lg border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 id={headingId} className="text-lg font-bold tracking-tight text-[#0F172A]">
+      <div className="flex flex-col gap-3 rounded-xl border-2 border-[#B8CAE6] bg-white/90 p-4">
+        <header className="flex flex-col gap-0.5">
+          <h1 id={headingId} className="font-display text-[30px] leading-[34px] text-[#00246D]">
             Oferte & Devize
           </h1>
-          <p className="text-sm text-[#64748B]">
-            <span className="font-num">{quotes.length}</span>{' '}
-            {quotes.length === 1 ? 'ofertă salvată' : 'oferte salvate'} local.
+          <p className="font-body text-[15px] text-[#4A5D8A]">
+            {quotes.length} {quotes.length === 1 ? 'ofertă salvată' : 'oferte salvate'} local.
           </p>
-        </div>
+        </header>
 
         <button
           type="button"
           onClick={startNewQuote}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+          className="font-label inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-4 text-[16px] text-white transition-colors hover:bg-[#1B3B8B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B5598]"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
+          <Plus className="h-5 w-5" aria-hidden="true" />
           Ofertă Nouă
         </button>
       </div>
@@ -146,10 +145,10 @@ export function QuotesScreen({
         {activeBannerMessage && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 text-sm font-medium text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#1E6B43] bg-white/95 px-4 py-3 text-[15px] text-[#0F214D]"
           >
             <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1E6B43]" aria-hidden="true" />
               <span>{activeBannerMessage}</span>
             </span>
             <div className="flex items-center gap-2">
@@ -157,7 +156,7 @@ export function QuotesScreen({
                 <button
                   type="button"
                   onClick={() => openQuoteForEdit(localBanner.openQuoteId!)}
-                  className="min-h-8 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
+                  className="font-label min-h-9 rounded-lg border-2 border-[#1E6B43] bg-[#F6F9FE] px-3 text-[14px] text-[#1E6B43] hover:bg-[#E4EBFA]"
                 >
                   Deschide copia
                 </button>
@@ -169,7 +168,7 @@ export function QuotesScreen({
                   setLocalBanner(null);
                   onDismissFlash?.();
                 }}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4A5D8A] hover:text-[#00246D]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -178,13 +177,13 @@ export function QuotesScreen({
         )}
       </div>
 
-      <search className="space-y-3 rounded-lg border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <search className="flex flex-col gap-3 rounded-xl border-2 border-[#B8CAE6] bg-white/90 p-4">
         <div className="relative">
           <label htmlFor={searchId} className="visually-hidden">
             Caută oferte
           </label>
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A5D8A]"
             aria-hidden="true"
           />
           <input
@@ -196,22 +195,22 @@ export function QuotesScreen({
             spellCheck={false}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Caută după client, număr ofertă, telefon, adresă..."
-            className="min-h-11 w-full rounded-[6px] border border-[#CBD5E1] bg-white pr-10 pl-10 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm"
+            placeholder="Caută după client, număr ofertă, telefon..."
+            className="font-body min-h-11 w-full rounded-xl border-2 border-[#B8CAE6] bg-white pr-10 pl-10 text-[16px] text-[#00246D] placeholder:text-[#4A5D8A]/70 focus-visible:border-[#00246D] focus-visible:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Șterge căutarea"
-              className="absolute top-1/2 right-1 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+              className="absolute top-1/2 right-1 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#4A5D8A] hover:text-[#00246D]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="flex gap-4 overflow-x-auto border-t border-[#E2E8F0] pt-3">
+        <div className="flex items-center gap-4 overflow-x-auto border-b border-[#B8CAE6]">
           {(
             [
               { id: 'toate', label: 'Toate' },
@@ -228,16 +227,13 @@ export function QuotesScreen({
                 type="button"
                 onClick={() => setStatusFilter(option.id)}
                 aria-pressed={isActive}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 pb-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                className={`font-label whitespace-nowrap border-b-2 pb-2 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-[#3B5598] ${
                   isActive
-                    ? 'border-[#2563EB] font-semibold text-[#0F172A]'
-                    : 'border-transparent font-medium text-[#64748B] hover:text-[#0F172A]'
+                    ? 'border-[#00246D] text-[#00246D]'
+                    : 'border-transparent text-[#4A5D8A] hover:text-[#00246D]'
                 }`}
               >
-                <span>{option.label}</span>
-                <span className="font-num text-[11px] text-[#64748B]">
-                  {counts[option.id]}
-                </span>
+                {option.label} <span className="font-num">{counts[option.id]}</span>
               </button>
             );
           })}
@@ -245,12 +241,12 @@ export function QuotesScreen({
       </search>
 
       {filteredQuotes.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-white p-8 text-center">
-          <FileText className="mx-auto h-9 w-9 text-[#94A3B8]" aria-hidden="true" />
-          <p className="mt-3 text-base font-semibold text-[#0F172A]">
+        <div className="rounded-xl border-2 border-dashed border-[#B8CAE6] bg-[#F6F9FE]/70 p-8 text-center">
+          <FileText className="mx-auto h-10 w-10 text-[#4A5D8A]" aria-hidden="true" />
+          <p className="font-title mt-3 text-[20px] text-[#00246D]">
             Nicio ofertă găsită
           </p>
-          <p className="mt-1 text-sm text-[#64748B]">
+          <p className="font-body mt-1 text-[15px] text-[#4A5D8A]">
             {query || statusFilter !== 'toate'
               ? 'Încearcă un alt termen de căutare sau schimbă filtrul de status.'
               : 'Apasă „Ofertă Nouă” pentru a crea primul tău deviz.'}
@@ -263,7 +259,7 @@ export function QuotesScreen({
                   setQuery('');
                   setStatusFilter('toate');
                 }}
-                className="min-h-10 rounded-md border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="font-label min-h-10 rounded-xl border-2 border-[#3B5598] bg-white px-4 text-[15px] text-[#00246D] hover:bg-[#F6F9FE]"
               >
                 Resetează filtrele
               </button>
@@ -271,14 +267,14 @@ export function QuotesScreen({
             <button
               type="button"
               onClick={startNewQuote}
-              className="min-h-10 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-blue-700"
+              className="font-label min-h-10 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-4 text-[15px] text-white hover:bg-[#1B3B8B]"
             >
               + Ofertă Nouă
             </button>
           </div>
         </div>
       ) : (
-        <ul className="space-y-3" aria-label="Istoricul ofertelor">
+        <ul className="space-y-4" aria-label="Istoricul ofertelor">
           {filteredQuotes.map((quote) => {
             const totals = calculateQuoteTotals(quote.items, {
               isVatPayer: company.isVatPayer,
@@ -296,88 +292,85 @@ export function QuotesScreen({
             return (
               <li
                 key={quote.id}
-                className="space-y-3 rounded-lg border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                className="flex flex-col gap-3 rounded-xl border-2 border-[#3B5598] bg-white/90 p-4"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-2 border-b border-dashed border-[#B8CAE6] pb-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-num inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                        <FileText className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                      <span className="font-label font-num inline-flex items-center gap-1 text-[14px] text-[#00246D]">
+                        <FileText className="h-4 w-4 text-[#4A5D8A]" aria-hidden="true" />
                         {quote.quoteNumber}
                       </span>
-                      <span className="rounded-full border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                      <span className="font-label rounded-full border border-[#B8CAE6] bg-[#E4EBFA] px-2.5 py-0.5 text-[12px] text-[#1B3B8B]">
                         {STATUS_LABELS[quote.status]}
                       </span>
                     </div>
-                    <h2 className="mt-1.5 text-base font-bold text-[#0F172A]">
+                    <h2 className="font-headline mt-1 text-[28px] leading-[32px] text-[#00246D]">
                       {quote.clientName}
                     </h2>
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-[11px] text-[#64748B]">Total client</p>
-                    <p className="font-num text-lg font-bold text-[#0F172A]">
+                    <p className="font-label text-[12px] text-[#4A5D8A]">Total client</p>
+                    <p className="font-headline font-num whitespace-nowrap text-[24px] leading-[28px] text-[#00246D]">
                       {formatCurrency(totals.total)}
                     </p>
                     {totals.isVatPayer && (
-                      <p className="text-[10px] text-[#64748B]">
-                        incl. TVA <span className="font-num">{totals.vatRate}%</span>
+                      <p className="font-label text-[11px] text-[#4A5D8A]">
+                        incl. TVA {totals.vatRate}%
                       </p>
                     )}
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-1 gap-1 border-t border-[#E2E8F0] pt-2.5 text-xs text-[#64748B] sm:grid-cols-2">
-                  <div className="flex items-center gap-1.5">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                <dl className="flex flex-col gap-1 text-[15px] text-[#4A5D8A]">
+                  <div className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <dt className="sr-only">Telefon</dt>
                     <dd className="font-num">{quote.clientPhone}</dd>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <dt className="sr-only">Data ofertei</dt>
                     <dd>
-                      {formattedDate} • val.{' '}
-                      <span className="font-num">{quote.validityDays}</span> zile •{' '}
-                      <span className="font-num">{matCount}</span> mat. /{' '}
-                      <span className="font-num">{labCount}</span> man.
+                      {formattedDate} • val. {quote.validityDays} zile • {matCount} mat. / {labCount} man.
                     </dd>
                   </div>
                   {quote.clientAddress && (
-                    <div className="flex items-center gap-1.5 sm:col-span-2">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <dt className="sr-only">Adresă</dt>
                       <dd>{quote.clientAddress}</dd>
                     </div>
                   )}
                 </dl>
 
-                <div className="grid grid-cols-3 gap-2 border-y border-[#E2E8F0] py-2.5 text-center text-xs">
+                <div className="grid grid-cols-3 border-y border-dashed border-[#B8CAE6] py-2 text-center">
                   <div>
-                    <p className="text-[#64748B]">Materiale</p>
-                    <p className="font-num mt-0.5 font-semibold text-[#0F172A]">
+                    <p className="font-label text-[12px] text-[#4A5D8A]">Materiale</p>
+                    <p className="font-body font-num text-[17px] text-[#00246D]">
                       {formatCurrency(totals.materialsSubtotal)}
                     </p>
                   </div>
-                  <div className="border-x border-[#E2E8F0] px-1">
-                    <p className="text-[#64748B]">Manoperă</p>
-                    <p className="font-num mt-0.5 font-semibold text-[#0F172A]">
+                  <div className="border-x border-dashed border-[#B8CAE6]">
+                    <p className="font-label text-[12px] text-[#4A5D8A]">Manoperă</p>
+                    <p className="font-body font-num text-[17px] text-[#00246D]">
                       {formatCurrency(totals.laborSubtotal)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Profit adaos</p>
-                    <p className="font-num mt-0.5 font-semibold text-[#059669]">
+                    <p className="font-label text-[12px] text-[#4A5D8A]">Profit adaos</p>
+                    <p className="font-body font-num text-[17px] text-[#1E6B43]">
                       +{formatCurrency(totals.estimatedMarkupProfit)}
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-medium text-[#64748B]">
+                <div className="space-y-1">
+                  <p className="font-label text-[12px] text-[#4A5D8A]">
                     Schimbă rapid statusul:
                   </p>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-4 gap-1">
                     {QUOTE_STATUSES.map((option) => {
                       const isCurrent = quote.status === option;
                       return (
@@ -386,10 +379,10 @@ export function QuotesScreen({
                           type="button"
                           onClick={() => updateQuoteStatus(quote.id, option)}
                           aria-pressed={isCurrent}
-                          className={`min-h-9 rounded-md border px-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+                          className={`font-label min-h-8 rounded-lg px-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#3B5598] ${
                             isCurrent
-                              ? 'border-[#0F172A] bg-[#F8FAFC] font-semibold text-[#0F172A]'
-                              : 'border-[#E2E8F0] bg-white font-medium text-[#64748B] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+                              ? 'border-2 border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                              : 'border border-[#B8CAE6] bg-white text-[#4A5D8A] hover:border-[#00246D]'
                           }`}
                         >
                           {STATUS_LABELS[option]}
@@ -399,11 +392,11 @@ export function QuotesScreen({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setPdfQuoteId(quote.id)}
-                    className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#2563EB] px-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                    className="font-label inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-3 text-[15px] text-white transition-colors hover:bg-[#1B3B8B]"
                   >
                     <FileDown className="h-4 w-4" aria-hidden="true" />
                     PDF / Trimite
@@ -411,9 +404,9 @@ export function QuotesScreen({
                   <button
                     type="button"
                     onClick={() => openQuoteForEdit(quote.id)}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                    className="font-label inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border-2 border-[#3B5598] bg-white px-3 text-[15px] text-[#00246D] transition-colors hover:bg-[#F6F9FE]"
                   >
-                    <Pencil className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
                     Editează
                   </button>
                   <button
@@ -421,7 +414,7 @@ export function QuotesScreen({
                     onClick={() => handleDuplicate(quote)}
                     aria-label={`Duplică oferta ${quote.quoteNumber}`}
                     title="Duplică"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#B8CAE6] bg-white text-[#00246D] transition-colors hover:border-[#00246D]"
                   >
                     <Copy className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -430,7 +423,7 @@ export function QuotesScreen({
                     onClick={() => setQuoteToDelete(quote)}
                     aria-label={`Șterge oferta ${quote.quoteNumber}`}
                     title="Șterge"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#B8CAE6] bg-white text-[#BA1A1A] transition-colors hover:border-[#BA1A1A] hover:bg-[#FFDAD6]/40"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -452,33 +445,33 @@ export function QuotesScreen({
           }
           setQuoteToDelete(null);
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-[#E2E8F0] bg-white p-5 text-[#0F172A] shadow-lg"
+        className="math-paper m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border-2 border-[#00246D] bg-white p-5 text-[#0F214D]"
       >
-        <h1 id={deleteTitleId} className="text-base font-bold text-[#0F172A]">
+        <h1 id={deleteTitleId} className="font-display text-[28px] leading-tight text-[#00246D]">
           Ștergi oferta?
         </h1>
-        <p className="mt-2 text-sm text-[#64748B]">
+        <p className="font-body mt-2 text-[16px] text-[#4A5D8A]">
           Oferta{' '}
-          <strong className="font-num font-semibold text-[#0F172A]">
+          <strong className="font-num text-[#00246D]">
             {quoteToDelete?.quoteNumber}
           </strong>{' '}
-          pentru {quoteToDelete?.clientName} va fi ștearsă definitiv din istoricul local.
+          pentru {quoteToDelete?.clientName} va fi ștearsă definitiv din caiet.
         </p>
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-5 flex gap-2 border-t border-dashed border-[#B8CAE6] pt-4">
           <button
             type="button"
             autoFocus
             onClick={() => setQuoteToDelete(null)}
-            className="min-h-10 rounded-md border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="font-label min-h-11 flex-1 rounded-xl border-2 border-[#3B5598] bg-white px-4 text-[16px] text-[#00246D] hover:bg-[#F6F9FE]"
           >
             Anulează
           </button>
           <button
             type="button"
             onClick={handleConfirmDelete}
-            className="min-h-10 rounded-md bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700"
+            className="font-label min-h-11 flex-1 rounded-xl border-2 border-[#BA1A1A] bg-[#BA1A1A] px-4 text-[16px] text-white hover:bg-[#93000A]"
           >
-            Șterge oferta
+            Șterge
           </button>
         </div>
       </dialog>

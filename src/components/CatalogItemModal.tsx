@@ -111,17 +111,17 @@ export function CatalogItemModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleCloseEvent}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
+      className="math-paper m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-xl border-2 border-[#00246D] bg-[#FDFEFF] p-0 text-[#0F214D] shadow-none"
     >
-      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-        <h1 id={titleId} className="text-lg font-bold text-slate-900">
+      <div className="flex items-center justify-between border-b-2 border-dashed border-[#B8CAE6] bg-white/85 px-5 py-3.5">
+        <h1 id={titleId} className="font-display text-[30px] leading-none font-bold text-[#00246D]">
           {editingItem ? 'Editează reper' : 'Adaugă reper nou'}
         </h1>
         <button
           type="button"
           onClick={onClose}
           aria-label="Închide"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-transparent text-[#4A5D8A] transition-colors hover:border-[#B8CAE6] hover:bg-[#E4EBFA] hover:text-[#00246D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -129,8 +129,8 @@ export function CatalogItemModal({
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5">
         <div className="space-y-1.5">
-          <label htmlFor={nameId} className="block text-sm font-semibold text-slate-800">
-            Denumire reper <span className="text-rose-600" aria-hidden="true">*</span>
+          <label htmlFor={nameId} className="block text-sm font-normal text-[#00246D]">
+            Denumire reper <span className="text-[#BA1A1A]" aria-hidden="true">*</span>
           </label>
           <input
             ref={nameInputRef}
@@ -148,19 +148,19 @@ export function CatalogItemModal({
             aria-invalid={errors.name ? 'true' : undefined}
             aria-describedby={errors.name ? `${nameId}-error` : undefined}
             placeholder="Ex: Cablu CYY-F 3x2.5"
-            className={`min-h-12 w-full rounded-xl border px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-              errors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+            className={`min-h-12 w-full rounded-xl border-2 px-3.5 text-base text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
+              errors.name ? 'border-[#BA1A1A] bg-[#BA1A1A]/5' : 'border-[#B8CAE6] bg-white'
             }`}
           />
           {errors.name && (
-            <p id={`${nameId}-error`} className="text-sm font-medium text-rose-700">
+            <p id={`${nameId}-error`} className="text-sm font-normal text-[#BA1A1A]">
               {errors.name}
             </p>
           )}
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold text-slate-800">Categorie</legend>
+          <legend className="text-sm font-normal text-[#00246D]">Categorie</legend>
           <div className="grid grid-cols-2 gap-2.5">
             {(['material', 'manopera'] as const).map((cat) => {
               const isSelected = category === cat;
@@ -168,12 +168,10 @@ export function CatalogItemModal({
               return (
                 <label
                   key={cat}
-                  className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700 ${
+                  className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#00246D] ${
                     isSelected
-                      ? cat === 'material'
-                        ? 'border-blue-700 bg-blue-50 text-blue-900'
-                        : 'border-amber-600 bg-amber-50 text-amber-900'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                      : 'border-[#B8CAE6] bg-white text-[#4A5D8A] hover:bg-[#F6F9FE]'
                   }`}
                 >
                   <input
@@ -193,7 +191,7 @@ export function CatalogItemModal({
         </fieldset>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold text-slate-800">
+          <legend className="text-sm font-normal text-[#00246D]">
             Unitate de măsură
           </legend>
           <div className="grid grid-cols-5 gap-2">
@@ -202,10 +200,10 @@ export function CatalogItemModal({
               return (
                 <label
                   key={option}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-1 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700 ${
+                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-2 px-1 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#00246D] ${
                     isSelected
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                      : 'border-[#B8CAE6] bg-white text-[#4A5D8A] hover:bg-[#F6F9FE]'
                   }`}
                 >
                   <input
@@ -224,8 +222,8 @@ export function CatalogItemModal({
         </fieldset>
 
         <div className="space-y-1.5">
-          <label htmlFor={priceId} className="block text-sm font-semibold text-slate-800">
-            Preț de bază (RON) <span className="text-rose-600" aria-hidden="true">*</span>
+          <label htmlFor={priceId} className="block text-sm font-normal text-[#00246D]">
+            Preț de bază (RON) <span className="text-[#BA1A1A]" aria-hidden="true">*</span>
           </label>
           <input
             ref={priceInputRef}
@@ -247,35 +245,35 @@ export function CatalogItemModal({
               errors.basePrice ? `${priceId}-error ${priceHelpId}` : priceHelpId
             }
             placeholder="Ex: 6,50"
-            className={`font-num min-h-11 w-full rounded-[6px] border px-3 text-base font-medium text-[#0F172A] placeholder:font-sans placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+            className={`font-num min-h-11 w-full rounded-xl border-2 px-3.5 text-base font-normal text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
               errors.basePrice
-                ? 'border-rose-500 bg-rose-50/40'
-                : 'border-slate-300 bg-white'
+                ? 'border-[#BA1A1A] bg-[#BA1A1A]/5'
+                : 'border-[#B8CAE6] bg-white'
             }`}
           />
-          <p id={priceHelpId} className="text-xs text-slate-500">
+          <p id={priceHelpId} className="text-xs text-[#4A5D8A]">
             {category === 'material'
               ? 'Preț de achiziție fără adaos. Poți adăuga adaos procentual ascuns în ofertă.'
               : 'Tarif unitar de manoperă pentru oferta clientului.'}
           </p>
           {errors.basePrice && (
-            <p id={`${priceId}-error`} className="text-sm font-medium text-rose-700">
+            <p id={`${priceId}-error`} className="text-sm font-normal text-[#BA1A1A]">
               {errors.basePrice}
             </p>
           )}
         </div>
 
-        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t-2 border-dashed border-[#B8CAE6] pt-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-12 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="min-h-12 rounded-xl border-2 border-[#3B5598] bg-white px-5 text-sm text-[#00246D] transition-colors hover:bg-[#E4EBFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
           >
             Anulează
           </button>
           <button
             type="submit"
-            className="min-h-11 rounded-md bg-[#2563EB] px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            className="min-h-12 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-5 text-sm text-white transition-colors hover:bg-[#1B3B8B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
           >
             {editingItem ? 'Salvează modificările' : 'Adaugă în catalog'}
           </button>

@@ -86,15 +86,15 @@ export function CatalogPickerModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="m-auto w-[calc(100%-1rem)] max-w-lg rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
+      className="math-paper m-auto w-[calc(100%-1rem)] max-w-lg rounded-xl border-2 border-[#00246D] bg-[#FDFEFF] p-0 text-[#0F214D] shadow-none"
     >
       <div className="flex max-h-[85dvh] flex-col">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-[#B8CAE6] bg-white/85 px-5 py-3.5">
           <div>
-            <h1 id={titleId} className="text-lg font-bold text-slate-900">
+            <h1 id={titleId} className="font-display text-[28px] leading-none font-bold text-[#00246D]">
               Adaugă din Catalog
             </h1>
-            <p className="text-xs text-slate-600">
+            <p className="mt-1 text-xs text-[#4A5D8A]">
               Materialele primesc implicit +{defaultMaterialMarkup}% adaos; manopera 0%.
             </p>
           </div>
@@ -102,19 +102,19 @@ export function CatalogPickerModal({
             type="button"
             onClick={handleClose}
             aria-label="Închide"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-transparent text-[#4A5D8A] transition-colors hover:border-[#B8CAE6] hover:bg-[#E4EBFA] hover:text-[#00246D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <search className="space-y-3 border-b border-slate-100 px-5 py-3">
+        <search className="space-y-3 border-b-2 border-dashed border-[#B8CAE6] bg-white/80 px-5 py-3">
           <div className="relative">
             <label htmlFor={searchId} className="visually-hidden">
               Caută reper în catalog
             </label>
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#4A5D8A]"
               aria-hidden="true"
             />
             <input
@@ -128,14 +128,14 @@ export function CatalogPickerModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Caută (ex: cablu, priza, teava)..."
-              className="min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 pr-12 pl-11 text-base text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+              className="min-h-12 w-full rounded-xl border-2 border-[#B8CAE6] bg-white pr-12 pl-11 text-base text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Șterge căutarea"
-                className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#4A5D8A] hover:bg-[#E4EBFA] hover:text-[#00246D]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -157,10 +157,10 @@ export function CatalogPickerModal({
                   type="button"
                   onClick={() => setFilter(option.id)}
                   aria-pressed={isActive}
-                  className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+                  className={`min-h-10 rounded-xl border-2 px-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D] ${
                     isActive
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      ? 'border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                      : 'border-[#B8CAE6] bg-white text-[#4A5D8A] hover:bg-[#F6F9FE]'
                   }`}
                 >
                   {option.label}
@@ -172,11 +172,11 @@ export function CatalogPickerModal({
 
         <div className="flex-1 overflow-y-auto px-5 py-3">
           {filteredItems.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
+            <div className="rounded-xl border-2 border-dashed border-[#B8CAE6] bg-white/80 p-6 text-center text-sm text-[#4A5D8A]">
               Niciun reper găsit pentru căutarea curentă.
             </div>
           ) : (
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {filteredItems.map((item) => {
                 const isMaterial = item.category === 'material';
                 const Icon = isMaterial ? Package : Wrench;
@@ -185,28 +185,28 @@ export function CatalogPickerModal({
                 return (
                   <li
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#B8CAE6] bg-white/95 p-3"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm font-semibold leading-snug text-slate-900">
+                      <p className="text-sm leading-snug text-[#0F214D]">
                         {item.name}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] ${
                             isMaterial
-                              ? 'border-blue-200 bg-blue-50 text-blue-800'
-                              : 'border-amber-200 bg-amber-50 text-amber-800'
+                              ? 'border-[#3B5598]/40 bg-[#E4EBFA] text-[#00246D]'
+                              : 'border-[#B8CAE6] bg-[#F6F9FE] text-[#4A5D8A]'
                           }`}
                         >
                           <Icon className="h-3 w-3" aria-hidden="true" />
                           {CATEGORY_LABELS[item.category]}
                         </span>
-                        <span className="font-num text-xs font-semibold text-[#0F172A]">
+                        <span className="font-num text-xs text-[#00246D]">
                           {formatCurrency(item.basePrice)} / {UNIT_LABELS[item.unit]}
                         </span>
                         {countAdded > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded-lg border border-[#1E6B43]/40 bg-[#F6F9FE] px-2 py-0.5 text-[11px] text-[#1E6B43]">
                             <Check className="h-3 w-3" aria-hidden="true" />
                             Adăugat ×{countAdded}
                           </span>
@@ -217,7 +217,7 @@ export function CatalogPickerModal({
                     <button
                       type="button"
                       onClick={() => handleAdd(item)}
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-md bg-[#2563EB] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-3.5 text-sm text-white transition-colors hover:bg-[#1B3B8B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       Adaugă
@@ -229,8 +229,8 @@ export function CatalogPickerModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
-          <p className="text-sm font-medium text-slate-700" aria-live="polite">
+        <div className="flex items-center justify-between gap-3 border-t-2 border-dashed border-[#B8CAE6] bg-white/90 px-5 py-3.5">
+          <p className="text-sm text-[#4A5D8A]" aria-live="polite">
             {totalAddedInSession === 0
               ? 'Selectează unul sau mai multe repere.'
               : `${totalAddedInSession} ${totalAddedInSession === 1 ? 'reper adăugat' : 'repere adăugate'} în ofertă.`}
@@ -238,7 +238,7 @@ export function CatalogPickerModal({
           <button
             type="button"
             onClick={handleClose}
-            className="min-h-12 shrink-0 rounded-xl bg-slate-900 px-6 text-sm font-bold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="min-h-11 shrink-0 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-6 text-sm text-white transition-colors hover:bg-[#1B3B8B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00246D]"
           >
             Gata
           </button>

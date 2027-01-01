@@ -181,20 +181,20 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
+      className="math-paper m-auto w-[calc(100%-1.5rem)] max-w-md rounded-xl border-2 border-[#00246D] bg-[#FDFEFF] p-0 text-[#0F214D] shadow-none"
     >
       {quote && totals && (
         <div>
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-[#B8CAE6] bg-white/85 px-5 py-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#3B5598] bg-[#F6F9FE] text-[#00246D]">
                 <FileText className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h1 id={titleId} className="text-base font-bold leading-tight text-[#0F172A]">
+                <h1 id={titleId} className="font-display text-[26px] leading-none font-bold text-[#00246D]">
                   Exportă și trimite PDF
                 </h1>
-                <p className="font-num text-xs font-medium text-[#64748B]">
+                <p className="font-num mt-0.5 text-xs text-[#4A5D8A]">
                   {quote.quoteNumber} • {quote.clientName}
                 </p>
               </div>
@@ -203,49 +203,49 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
               type="button"
               onClick={handleClose}
               aria-label="Închide"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-transparent text-[#4A5D8A] transition-colors hover:border-[#B8CAE6] hover:bg-[#E4EBFA] hover:text-[#00246D]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
           <div className="space-y-4 p-5">
-            <dl className="space-y-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm">
+            <dl className="space-y-1.5 rounded-xl border-2 border-[#B8CAE6] bg-white/90 p-3.5 text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#64748B]">Materiale</dt>
-                <dd className="font-num font-medium text-[#0F172A]">
+                <dt className="text-[#4A5D8A]">Materiale</dt>
+                <dd className="font-num text-[#0F214D]">
                   {formatCurrency(totals.materialsSubtotal)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#64748B]">Manoperă</dt>
-                <dd className="font-num font-medium text-[#0F172A]">
+                <dt className="text-[#4A5D8A]">Manoperă</dt>
+                <dd className="font-num text-[#0F214D]">
                   {formatCurrency(totals.laborSubtotal)}
                 </dd>
               </div>
               {totals.isVatPayer && (
                 <div className="flex items-center justify-between">
-                  <dt className="text-[#64748B]">TVA ({totals.vatRate}%)</dt>
-                  <dd className="font-num font-medium text-[#0F172A]">
+                  <dt className="text-[#4A5D8A]">TVA ({totals.vatRate}%)</dt>
+                  <dd className="font-num text-[#0F214D]">
                     {formatCurrency(totals.vatAmount)}
                   </dd>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-2">
-                <dt className="font-bold text-[#0F172A]">Total client</dt>
-                <dd className="font-num text-lg font-bold text-[#0F172A]">
+              <div className="flex items-center justify-between border-t-2 border-dashed border-[#B8CAE6] pt-2">
+                <dt className="text-[#00246D]">Total client</dt>
+                <dd className="font-num text-lg text-[#00246D]">
                   {formatCurrency(totals.total)}
                 </dd>
               </div>
             </dl>
 
-            <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+            <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl border-2 border-[#B8CAE6] bg-white/95 px-3.5 py-2.5">
               <label htmlFor={hideSwitchId} className="flex-1 cursor-pointer">
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                  <EyeOff className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-sm text-[#00246D]">
+                  <EyeOff className="h-4 w-4 text-[#4A5D8A]" aria-hidden="true" />
                   Ascunde prețurile unitare în PDF
                 </span>
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-[#4A5D8A]">
                   {quote.hideUnitPrices
                     ? 'Se afișează doar totalul pe Materiale și Manoperă.'
                     : 'Se afișează prețul unitar și totalul fiecărei linii.'}
@@ -261,10 +261,10 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
               />
             </div>
 
-            <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-900">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-xl border-2 border-dashed border-[#1E6B43] bg-[#F6F9FE] px-3 py-2.5 text-xs text-[#1E6B43]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1E6B43]" aria-hidden="true" />
               <p>
-                <strong>Adaos protejat:</strong> PDF-ul include doar prețurile finale pentru client. Prețul de achiziție și procentul de adaos nu apar niciodată în document.
+                <span>Adaos protejat:</span> PDF-ul include doar prețurile finale pentru client. Prețul de achiziție și procentul de adaos nu apar niciodată în document.
               </p>
             </div>
 
@@ -273,7 +273,7 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleShare}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-4 text-sm text-white transition-colors hover:bg-[#1B3B8B] disabled:opacity-60"
               >
                 {busyAction === 'share' ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -287,12 +287,12 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleDownload}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#3B5598] bg-white px-4 text-sm text-[#00246D] transition-colors hover:bg-[#E4EBFA] disabled:opacity-60"
               >
                 {busyAction === 'download' ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Download className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                  <Download className="h-4 w-4 text-[#3B5598]" aria-hidden="true" />
                 )}
                 Descarcă PDF
               </button>
@@ -302,12 +302,12 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
               {feedback && (
                 <div
                   role="status"
-                  className={`rounded-xl border px-3.5 py-2.5 text-sm font-medium ${
+                  className={`rounded-xl border-2 px-3.5 py-2.5 text-sm ${
                     feedback.kind === 'error'
-                      ? 'border-rose-200 bg-rose-50 text-rose-800'
+                      ? 'border-[#BA1A1A] bg-[#BA1A1A]/5 text-[#BA1A1A]'
                       : feedback.kind === 'info'
-                        ? 'border-blue-200 bg-blue-50 text-blue-900'
-                        : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                        ? 'border-[#3B5598] bg-[#E4EBFA] text-[#00246D]'
+                        : 'border-[#1E6B43] bg-[#F6F9FE] text-[#1E6B43]'
                   }`}
                 >
                   <p className="flex items-start gap-2">
@@ -319,7 +319,7 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
                       href={whatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700"
+                      className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl border-2 border-[#1E6B43] bg-[#1E6B43] px-3 text-xs text-white hover:opacity-90"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       Deschide WhatsApp către client
@@ -332,7 +332,7 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
                 <button
                   type="button"
                   onClick={handleMarkSent}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-4 text-sm font-bold text-blue-900 hover:bg-blue-100"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#3B5598] bg-[#E4EBFA] px-4 text-sm text-[#00246D] hover:bg-[#D4E4F4]"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   Marchează oferta ca Trimisă

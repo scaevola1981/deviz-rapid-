@@ -1,19 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Caveat", cursive, sans-serif;
+  --font-headline: "Caveat", cursive, sans-serif;
+  --font-title: "Patrick Hand", cursive, sans-serif;
+  --font-body: "Patrick Hand", cursive, sans-serif;
+  --font-label: "Patrick Hand", cursive, sans-serif;
 }
 
 html,
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: var(--font-sans);
+  background-color: #edf3fc;
+  color: #0f214d;
+  font-family: var(--font-body);
+}
+
+.math-paper {
+  background-color: #fdfeff;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 18px,
+      #e68a8a 18px,
+      #e68a8a 19.5px,
+      transparent 19.5px
+    ),
+    linear-gradient(to right, #d4e4f4 1px, transparent 1px),
+    linear-gradient(to bottom, #d4e4f4 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    20px 20px,
+    20px 20px;
+  background-position:
+    0 0,
+    0 0,
+    0 0;
+}
+
+.font-display,
+.font-headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.font-title,
+.font-body,
+.font-label {
+  font-family: var(--font-body);
 }
 
 .font-num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -24,7 +60,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(15 33 77 / 0.35);
   backdrop-filter: blur(2px);
 }
 
@@ -41,11 +77,11 @@ dialog::backdrop {
 }
 
 input[type="checkbox"][switch] {
-  accent-color: #2563eb;
+  accent-color: #00246d;
   cursor: pointer;
 }
 
 input[type="checkbox"][switch]:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #3b5598;
   outline-offset: 3px;
 }

@@ -43,24 +43,24 @@ export function Layout({ children }: LayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A]">
-              <Wrench className="h-4 w-4" aria-hidden="true" />
+    <div className="min-h-screen bg-[#EDF3FC]">
+      <div className="math-paper relative mx-auto flex min-h-screen w-full max-w-md flex-col border-x border-[#B8CAE6]/60 shadow-xs">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-[#B8CAE6] bg-white/95 px-4 py-3 backdrop-blur">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-[#3B5598] bg-[#F6F9FE] text-[#00246D]">
+              <Wrench className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold leading-tight tracking-tight text-[#0F172A]">
+              <p className="font-headline truncate text-[24px] leading-none text-[#00246D]">
                 DevizRapid
               </p>
-              <p className="truncate text-xs text-[#64748B]">
+              <p className="font-label truncate text-[14px] leading-tight text-[#4A5D8A]">
                 {company.name || 'Configurează datele firmei'}
               </p>
             </div>
           </div>
 
-          <span className="shrink-0 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] px-2.5 py-1 text-xs font-medium text-[#475569]">
+          <span className="font-label shrink-0 whitespace-nowrap rounded-full border-2 border-[#B8CAE6] bg-[#F6F9FE] px-3 py-0.5 text-[14px] text-[#4A5D8A]">
             {company.isVatPayer ? (
               <>
                 TVA <span className="font-num">{company.vatRate}%</span>
@@ -69,18 +69,16 @@ export function Layout({ children }: LayoutProps) {
               'Neplătitor TVA'
             )}
           </span>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto w-full max-w-2xl px-4 pt-5 pb-32">
-        {children}
-      </main>
+        <main className="flex-1 px-4 py-4 pb-28">
+          {children}
+        </main>
 
-      <nav
-        aria-label="Navigare principală"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="mx-auto grid w-full max-w-2xl grid-cols-4 px-2">
+        <nav
+          aria-label="Navigare principală"
+          className="fixed bottom-0 left-1/2 z-30 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t-2 border-[#B8CAE6] bg-white pb-[env(safe-area-inset-bottom)]"
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -91,40 +89,34 @@ export function Layout({ children }: LayoutProps) {
                 type="button"
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563EB] ${
+                className={`relative -mt-[2px] flex min-h-[60px] flex-col items-center justify-center gap-0.5 border-t-2 px-1 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#3B5598] ${
                   isActive
-                    ? 'font-semibold text-[#2563EB]'
-                    : 'font-medium text-[#64748B] hover:text-[#0F172A]'
+                    ? 'border-[#00246D] text-[#00246D]'
+                    : 'border-transparent text-[#4A5D8A] hover:text-[#00246D]'
                 }`}
               >
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-[2px] bg-[#2563EB]"
-                  />
-                )}
                 <span className="relative inline-flex items-center justify-center">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                   {item.id === 'oferte' && quotesCount > 0 && (
                     <span
-                      className={`font-num absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full border px-1 text-[10px] font-semibold leading-none ${
+                      className={`font-label font-num absolute -top-1.5 -right-3.5 rounded-full border bg-white px-1.5 text-[11px] leading-tight ${
                         isActive
-                          ? 'border-[#2563EB] bg-white text-[#2563EB]'
-                          : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#475569]'
+                          ? 'border-[#00246D] text-[#00246D]'
+                          : 'border-[#B8CAE6] text-[#4A5D8A]'
                       }`}
                     >
                       {quotesCount > 99 ? '99+' : quotesCount}
                     </span>
                   )}
                 </span>
-                <span className="max-w-full truncate">
+                <span className="font-label max-w-full truncate text-[12px] leading-tight">
                   {item.isPrimary ? '+ Ofertă' : item.shortLabel}
                 </span>
               </button>
             );
           })}
-        </div>
-      </nav>
+        </nav>
+      </div>
     </div>
   );
 }
