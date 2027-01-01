@@ -42,13 +42,19 @@ export function createLineItemFromCatalog(
   id?: string,
 ): QuoteLineItem {
   const safeMarkup = sanitizeNonNegativePercent(defaultMaterialMarkup);
+  const safeQuantity =
+    catalogItem.defaultQuantity !== undefined &&
+    Number.isFinite(catalogItem.defaultQuantity) &&
+    catalogItem.defaultQuantity > 0
+      ? catalogItem.defaultQuantity
+      : 1;
 
   return {
     id: id ?? generateLineId(),
     name: catalogItem.name,
     category: catalogItem.category,
     unit: catalogItem.unit,
-    quantity: 1,
+    quantity: safeQuantity,
     baseUnitPrice: catalogItem.basePrice,
     markupPercent: catalogItem.category === 'material' ? safeMarkup : 0,
   };

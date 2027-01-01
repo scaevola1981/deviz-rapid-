@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Package, Wrench, X } from 'lucide-react';
 import type { CatalogItem, ItemCategory, MeasurementUnit } from '../types';
+import { formatCurrency } from '../utils/calculations';
 import {
   CATEGORY_LABELS,
   MEASUREMENT_UNITS,
@@ -17,6 +18,7 @@ interface CatalogItemModalProps {
 
 interface ModalErrors {
   name?: string;
+  defaultQuantity?: string;
   basePrice?: string;
 }
 
@@ -28,15 +30,18 @@ export function CatalogItemModal({
 }: CatalogItemModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const qtyInputRef = useRef<HTMLInputElement>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const nameId = useId();
+  const quantityId = useId();
   const priceId = useId();
   const priceHelpId = useId();
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState<ItemCategory>('material');
   const [unit, setUnit] = useState<MeasurementUnit>('buc');
+  const [quantityInput, setQuantityInput] = useState('1');
   const [priceInput, setPriceInput] = useState('');
   const [errors, setErrors] = useState<ModalErrors>({});
 
@@ -49,11 +54,19 @@ export function CatalogItemModal({
         setName(editingItem.name);
         setCategory(editingItem.category);
         setUnit(editingItem.unit);
+        setQuantityInput(
+          String(
+            editingItem.defaultQuantity && editingItem.defaultQuantity > 0
+              ? editingItem.defaultQuantity
+              : 1,
+          ),
+        );
         setPriceInput(String(editingItem.basePrice));
       } else {
         setName('');
         setCategory('material');
         setUnit('buc');
+        setQuantityInput('1');
         setPriceInput('');
       }
       setErrors({});
@@ -65,6 +78,16 @@ export function CatalogItemModal({
       dialog.close();
     }
   }, [isOpen, editingItem]);
+
+  const parsedPreviewQty = parseDecimalInput(quantityInput);
+  const previewQty =
+    Number.isFinite(parsedPreviewQty) && parsedPreviewQty > 0 ? parsedPreviewQty : 0;
+  const parsedPreviewPrice = parseDecimalInput(priceInput);
+  const previewPrice =
+    Number.isFinite(parsedPreviewPrice) && parsedPreviewPrice >= 0
+      ? parsedPreviewPrice
+      : 0;
+  const previewTotal = Math.round(previewQty * previewPrice * 100) / 100;
 
   const handleCloseEvent = () => {
     const dialog = dialogRef.current;
@@ -82,6 +105,11 @@ export function CatalogItemModal({
       nextErrors.name = 'Introdu denumirea reperului.';
     }
 
+    const parsedQuantity = parseDecimalInput(quantityInput);
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0) {
+      nextErrors.defaultQuantity = 'Introdu o cantitate mai mare decât 0.';
+    }
+
     const parsedPrice = parseDecimalInput(priceInput);
     if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
       nextErrors.basePrice = 'Introdu un preț valid (0 sau mai mare).';
@@ -90,6 +118,7 @@ export function CatalogItemModal({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       if (nextErrors.name) nameInputRef.current?.focus();
+      else if (nextErrors.defaultQuantity) qtyInputRef.current?.focus();
       else if (nextErrors.basePrice) priceInputRef.current?.focus();
       return;
     }
@@ -99,6 +128,7 @@ export function CatalogItemModal({
         name: name.trim(),
         category,
         unit,
+        defaultQuantity: parsedQuantity,
         basePrice: Math.round(parsedPrice * 100) / 100,
       },
       editingItem?.id,
@@ -221,46 +251,95 @@ export function CatalogItemModal({
           </div>
         </fieldset>
 
-        <div className="space-y-1.5">
-          <label htmlFor={priceId} className="block text-sm font-normal text-[#00246D]">
-            Preț de bază (RON) <span className="text-[#BA1A1A]" aria-hidden="true">*</span>
-          </label>
-          <input
-            ref={priceInputRef}
-            id={priceId}
-            name="basePrice"
-            type="text"
-            inputMode="decimal"
-            required
-            enterKeyHint="done"
-            value={priceInput}
-            onChange={(e) => {
-              setPriceInput(e.target.value);
-              if (errors.basePrice) {
-                setErrors((prev) => ({ ...prev, basePrice: undefined }));
-              }
-            }}
-            aria-invalid={errors.basePrice ? 'true' : undefined}
-            aria-describedby={
-              errors.basePrice ? `${priceId}-error ${priceHelpId}` : priceHelpId
-            }
-            placeholder="Ex: 6,50"
-            className={`font-num min-h-11 w-full rounded-xl border-2 px-3.5 text-base font-normal text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
-              errors.basePrice
-                ? 'border-[#BA1A1A] bg-[#BA1A1A]/5'
-                : 'border-[#B8CAE6] bg-white'
-            }`}
-          />
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label htmlFor={quantityId} className="block text-sm font-normal text-[#00246D]">
+                Cantitate ({UNIT_LABELS[unit]}) <span className="text-[#BA1A1A]" aria-hidden="true">*</span>
+              </label>
+              <input
+                ref={qtyInputRef}
+                id={quantityId}
+                name="defaultQuantity"
+                type="text"
+                inputMode="decimal"
+                required
+                enterKeyHint="next"
+                value={quantityInput}
+                onChange={(e) => {
+                  setQuantityInput(e.target.value);
+                  if (errors.defaultQuantity) {
+                    setErrors((prev) => ({ ...prev, defaultQuantity: undefined }));
+                  }
+                }}
+                aria-invalid={errors.defaultQuantity ? 'true' : undefined}
+                aria-describedby={errors.defaultQuantity ? `${quantityId}-error` : undefined}
+                placeholder="Ex: 10"
+                className={`font-num min-h-11 w-full rounded-xl border-2 px-3.5 text-base font-normal text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
+                  errors.defaultQuantity
+                    ? 'border-[#BA1A1A] bg-[#BA1A1A]/5'
+                    : 'border-[#B8CAE6] bg-white'
+                }`}
+              />
+              {errors.defaultQuantity && (
+                <p id={`${quantityId}-error`} className="text-xs font-normal text-[#BA1A1A]">
+                  {errors.defaultQuantity}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={priceId} className="block text-sm font-normal text-[#00246D]">
+                Preț de bază (RON) <span className="text-[#BA1A1A]" aria-hidden="true">*</span>
+              </label>
+              <input
+                ref={priceInputRef}
+                id={priceId}
+                name="basePrice"
+                type="text"
+                inputMode="decimal"
+                required
+                enterKeyHint="done"
+                value={priceInput}
+                onChange={(e) => {
+                  setPriceInput(e.target.value);
+                  if (errors.basePrice) {
+                    setErrors((prev) => ({ ...prev, basePrice: undefined }));
+                  }
+                }}
+                aria-invalid={errors.basePrice ? 'true' : undefined}
+                aria-describedby={
+                  errors.basePrice ? `${priceId}-error ${priceHelpId}` : priceHelpId
+                }
+                placeholder="Ex: 6,50"
+                className={`font-num min-h-11 w-full rounded-xl border-2 px-3.5 text-base font-normal text-[#0F214D] placeholder:text-[#4A5D8A]/65 focus-visible:border-[#00246D] focus-visible:outline-none ${
+                  errors.basePrice
+                    ? 'border-[#BA1A1A] bg-[#BA1A1A]/5'
+                    : 'border-[#B8CAE6] bg-white'
+                }`}
+              />
+              {errors.basePrice && (
+                <p id={`${priceId}-error`} className="text-xs font-normal text-[#BA1A1A]">
+                  {errors.basePrice}
+                </p>
+              )}
+            </div>
+          </div>
+
           <p id={priceHelpId} className="text-xs text-[#4A5D8A]">
             {category === 'material'
               ? 'Preț de achiziție fără adaos. Poți adăuga adaos procentual ascuns în ofertă.'
               : 'Tarif unitar de manoperă pentru oferta clientului.'}
           </p>
-          {errors.basePrice && (
-            <p id={`${priceId}-error`} className="text-sm font-normal text-[#BA1A1A]">
-              {errors.basePrice}
-            </p>
-          )}
+
+          <div className="flex items-center justify-between rounded-xl border-2 border-dashed border-[#B8CAE6] bg-[#F6F9FE]/90 px-3 py-2 text-xs">
+            <span className="text-[#4A5D8A]">
+              Total bază (<span className="font-num">{previewQty}</span> {UNIT_LABELS[unit]})
+            </span>
+            <span className="font-num text-sm text-[#00246D]">
+              {formatCurrency(previewTotal)}
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-col-reverse gap-2 border-t-2 border-dashed border-[#B8CAE6] pt-4 sm:flex-row sm:justify-end">

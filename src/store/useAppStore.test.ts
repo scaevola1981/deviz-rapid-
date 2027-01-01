@@ -104,19 +104,23 @@ describe('useAppStore', () => {
       category: 'material',
       unit: 'ml',
       basePrice: 2.5,
+      defaultQuantity: 25,
     });
 
     expect(useAppStore.getState().catalog).toHaveLength(16);
     expect(useAppStore.getState().catalog[0].name).toBe('Tub copex 16mm');
+    expect(useAppStore.getState().catalog[0].defaultQuantity).toBe(25);
 
     useAppStore.getState().updateCatalogItem(created.id, {
       name: 'Tub copex 20mm',
       basePrice: 3.2,
+      defaultQuantity: 50,
     });
 
     const updated = useAppStore.getState().catalog.find((i) => i.id === created.id);
     expect(updated?.name).toBe('Tub copex 20mm');
     expect(updated?.basePrice).toBe(3.2);
+    expect(updated?.defaultQuantity).toBe(50);
 
     useAppStore.getState().deleteCatalogItem(created.id);
     expect(useAppStore.getState().catalog).toHaveLength(15);

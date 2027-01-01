@@ -220,6 +220,10 @@ export function CatalogScreen() {
             {filteredItems.map((item) => {
               const isMaterial = item.category === 'material';
               const Icon = isMaterial ? Package : Wrench;
+              const qty =
+                item.defaultQuantity && item.defaultQuantity > 0
+                  ? item.defaultQuantity
+                  : 1;
 
               return (
                 <li
@@ -234,6 +238,9 @@ export function CatalogScreen() {
                       <span className="font-label inline-flex items-center gap-1 rounded-full border border-[#B8CAE6] bg-[#E4EBFA] px-2 py-0.5 text-[12px] text-[#1B3B8B]">
                         <Icon className="h-3 w-3" aria-hidden="true" />
                         {CATEGORY_LABELS[item.category]}
+                      </span>
+                      <span className="font-label font-num inline-flex items-center rounded-full border border-[#B8CAE6] bg-[#F6F9FE] px-2 py-0.5 text-[12px] text-[#00246D]">
+                        {qty} {UNIT_LABELS[item.unit]}
                       </span>
                       <span className="font-body font-num text-[16px] text-[#00246D]">
                         {formatCurrency(item.basePrice)}

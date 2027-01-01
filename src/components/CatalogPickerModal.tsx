@@ -181,6 +181,10 @@ export function CatalogPickerModal({
                 const isMaterial = item.category === 'material';
                 const Icon = isMaterial ? Package : Wrench;
                 const countAdded = addedCounts[item.id] ?? 0;
+                const qty =
+                  item.defaultQuantity && item.defaultQuantity > 0
+                    ? item.defaultQuantity
+                    : 1;
 
                 return (
                   <li
@@ -201,6 +205,9 @@ export function CatalogPickerModal({
                         >
                           <Icon className="h-3 w-3" aria-hidden="true" />
                           {CATEGORY_LABELS[item.category]}
+                        </span>
+                        <span className="font-label font-num inline-flex items-center rounded-full border border-[#B8CAE6] bg-[#F6F9FE] px-2 py-0.5 text-[12px] text-[#00246D]">
+                          {qty} {UNIT_LABELS[item.unit]}
                         </span>
                         <span className="font-num text-xs text-[#00246D]">
                           {formatCurrency(item.basePrice)} / {UNIT_LABELS[item.unit]}

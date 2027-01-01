@@ -226,6 +226,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
           name: line.name,
           category: line.category,
           unit: line.unit,
+          defaultQuantity: line.quantity,
           basePrice: line.baseUnitPrice,
         });
       }

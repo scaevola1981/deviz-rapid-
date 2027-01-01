@@ -84,6 +84,35 @@ describe('createLineItemFromCatalog', () => {
     expect(labLine.markupPercent).toBe(0);
     expect(labLine.baseUnitPrice).toBe(950);
   });
+
+  it('folosește defaultQuantity din catalog și revine la 1 pentru valori invalide sau lipsă', () => {
+    const withQty: CatalogItem = {
+      id: 'c3',
+      name: 'Cablu CYY-F 3x2.5',
+      category: 'material',
+      unit: 'ml',
+      basePrice: 10,
+      defaultQuantity: 25,
+    };
+
+    expect(createLineItemFromCatalog(withQty, 15, 'line-q').quantity).toBe(25);
+    expect(
+      createLineItemFromCatalog({ ...withQty, defaultQuantity: undefined }, 15, 'line-u')
+        .quantity,
+    ).toBe(1);
+    expect(
+      createLineItemFromCatalog({ ...withQty, defaultQuantity: 0 }, 15, 'line-0')
+        .quantity,
+    ).toBe(1);
+    expect(
+      createLineItemFromCatalog({ ...withQty, defaultQuantity: -5 }, 15, 'line-n')
+        .quantity,
+    ).toBe(1);
+    expect(
+      createLineItemFromCatalog({ ...withQty, defaultQuantity: Number.NaN }, 15, 'line-nan')
+        .quantity,
+    ).toBe(1);
+  });
 });
 
 describe('filterQuotes', () => {

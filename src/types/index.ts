@@ -22,6 +22,7 @@ export interface CatalogItem {
   category: ItemCategory;
   unit: MeasurementUnit;
   basePrice: number;
+  defaultQuantity?: number;
 }
 
 export interface QuoteLineItem {
