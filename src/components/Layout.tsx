@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Building2, FileText, Package, PlusCircle, Wrench } from 'lucide-react';
+import { Building2, FileText, Package, Plus } from 'lucide-react';
 import { useAppStore, type AppTab } from '../store/useAppStore';
 
 interface LayoutProps {
@@ -9,22 +9,15 @@ interface LayoutProps {
 interface NavItem {
   id: AppTab;
   label: string;
-  shortLabel: string;
   icon: typeof FileText;
   isPrimary?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'oferte', label: 'Oferte', shortLabel: 'Oferte', icon: FileText },
-  {
-    id: 'oferta-noua',
-    label: '+ Ofertă Nouă',
-    shortLabel: 'Ofertă Nouă',
-    icon: PlusCircle,
-    isPrimary: true,
-  },
-  { id: 'catalog', label: 'Catalog', shortLabel: 'Catalog', icon: Package },
-  { id: 'firma', label: 'Firmă', shortLabel: 'Firmă', icon: Building2 },
+  { id: 'oferte', label: 'Oferte', icon: FileText },
+  { id: 'oferta-noua', label: '+ Ofertă', icon: Plus, isPrimary: true },
+  { id: 'catalog', label: 'Catalog', icon: Package },
+  { id: 'firma', label: 'Firmă', icon: Building2 },
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -43,28 +36,28 @@ export function Layout({ children }: LayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-white shadow-sm">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 py-3">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow-sm">
-              <Wrench className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+              <FileText className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-base font-bold leading-tight tracking-tight">
+              <p className="truncate text-sm font-bold leading-tight tracking-tight text-[#0F172A]">
                 DevizRapid
               </p>
-              <p className="truncate text-xs text-slate-300">
-                {company.name || 'Configurează datele firmei'}
+              <p className="truncate text-[11px] text-[#64748B]">
+                Calculator Rapid de Devize și Oferte
               </p>
             </div>
           </div>
 
           <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+            className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
               company.isVatPayer
-                ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
-                : 'bg-slate-800 text-slate-200 ring-1 ring-slate-600'
+                ? 'border-emerald-200 bg-emerald-50 text-[#059669]'
+                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
             }`}
           >
             {company.isVatPayer ? `TVA ${company.vatRate}%` : 'Neplătitor TVA'}
@@ -72,15 +65,15 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl px-4 pt-4 pb-28">
+      <main className="mx-auto w-full max-w-3xl px-3 pt-4 pb-36 sm:px-6 sm:pt-6">
         {children}
       </main>
 
       <nav
         aria-label="Navigare principală"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       >
-        <div className="mx-auto grid w-full max-w-2xl grid-cols-4 gap-1 px-2 py-1.5">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-4 gap-1 px-2 py-1.5 sm:px-6">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -91,31 +84,29 @@ export function Layout({ children }: LayoutProps) {
                 type="button"
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
-                  item.isPrimary
-                    ? isActive
-                      ? 'bg-blue-700 text-white shadow-sm'
-                      : 'bg-blue-50 text-blue-800 hover:bg-blue-100'
-                    : isActive
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  isActive
+                    ? 'bg-blue-50/80 text-[#2563EB] font-semibold'
+                    : item.isPrimary
+                      ? 'text-[#0F172A] hover:bg-[#F8FAFC]'
+                      : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                 }`}
               >
                 <span className="relative inline-flex items-center justify-center">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   {item.id === 'oferte' && quotesCount > 0 && (
                     <span
-                      className={`absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none ${
+                      className={`font-num absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold leading-none ${
                         isActive
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'bg-slate-800 text-white'
+                          ? 'bg-[#2563EB] text-white'
+                          : 'bg-[#E2E8F0] text-[#0F172A]'
                       }`}
                     >
                       {quotesCount > 99 ? '99+' : quotesCount}
                     </span>
                   )}
                 </span>
-                <span className="max-w-full truncate">{item.isPrimary ? '+ Ofertă' : item.shortLabel}</span>
+                <span className="max-w-full truncate">{item.label}</span>
               </button>
             );
           })}

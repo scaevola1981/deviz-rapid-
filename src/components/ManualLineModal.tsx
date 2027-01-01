@@ -264,7 +264,7 @@ export function ManualLineModal({
             <legend className="text-sm font-semibold text-slate-800">
               Unitate de măsură
             </legend>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {MEASUREMENT_UNITS.map((option) => {
                 const isSelected = unit === option;
                 return (
@@ -426,7 +426,7 @@ export function ManualLineModal({
             </button>
             <button
               type="submit"
-              className="min-h-12 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm hover:bg-blue-800"
+              className="min-h-12 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs hover:bg-blue-700"
             >
               {editingLine ? 'Actualizează linia' : 'Adaugă linia'}
             </button>

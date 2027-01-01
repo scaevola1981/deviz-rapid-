@@ -168,16 +168,16 @@ export function CompanyScreen() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="paper-sheet rounded-xl p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 id={headingId} className="text-xl font-bold tracking-tight text-slate-900">
+            <h1 id={headingId} className="text-lg font-bold tracking-tight text-[#0F172A]">
               Profil Firmă
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-xs text-[#64748B]">
               Datele de identificare, logo-ul și regimul TVA pentru devizele PDF.
             </p>
           </div>
@@ -550,7 +550,7 @@ export function CompanyScreen() {
 
         <button
           type="submit"
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-base font-bold text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
           <Save className="h-5 w-5" aria-hidden="true" />
           Salvează datele firmei

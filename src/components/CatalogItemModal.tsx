@@ -196,7 +196,7 @@ export function CatalogItemModal({
           <legend className="text-sm font-semibold text-slate-800">
             Unitate de măsură
           </legend>
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {MEASUREMENT_UNITS.map((option) => {
               const isSelected = unit === option;
               return (
@@ -247,7 +247,7 @@ export function CatalogItemModal({
               errors.basePrice ? `${priceId}-error ${priceHelpId}` : priceHelpId
             }
             placeholder="Ex: 6,50"
-            className={`min-h-12 w-full rounded-xl border px-3.5 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
+            className={`font-num min-h-12 w-full rounded-xl border px-3.5 text-base font-semibold text-[#0F172A] placeholder:font-normal placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#2563EB] ${
               errors.basePrice
                 ? 'border-rose-500 bg-rose-50/40'
                 : 'border-slate-300 bg-white'
@@ -275,7 +275,7 @@ export function CatalogItemModal({
           </button>
           <button
             type="submit"
-            className="min-h-12 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="min-h-12 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
           >
             {editingItem ? 'Salvează modificările' : 'Adaugă în catalog'}
           </button>

@@ -1,126 +1,25 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { CompanyProfile, Quote } from '../types';
-import { calculateQuoteTotals, formatCurrency } from '../utils/calculations';
-import { UNIT_LABELS, normalizeSearchText } from '../utils/labels';
+import { formatCurrency } from '../utils/calculations';
+import {
+  buildQuotePdfDataSummary,
+  buildQuotePdfFilename,
+  formatQuantity,
+  type ClientSafePdfLine,
+} from '../utils/pdfSummary';
 import { ROBOTO_BOLD_BASE64, ROBOTO_REGULAR_BASE64 } from './robotoFonts';
+
+export {
+  buildQuotePdfDataSummary,
+  buildQuotePdfFilename,
+  type ClientSafePdfLine,
+  type ClientSafePdfTotals,
+  type QuotePdfDataSummary,
+} from '../utils/pdfSummary';
 
 const FONT_FAMILY = 'Roboto';
 const PAGE_MARGIN = 15;
-
-export interface ClientSafePdfLine {
-  index: number;
-  name: string;
-  unitLabel: string;
-  quantity: number;
-  clientUnitPrice: number;
-  clientTotal: number;
-}
-
-export interface ClientSafePdfTotals {
-  materialsSubtotal: number;
-  laborSubtotal: number;
-  subtotal: number;
-  isVatPayer: boolean;
-  vatRate: number;
-  vatAmount: number;
-  total: number;
-}
-
-export interface QuotePdfDataSummary {
-  materials: ClientSafePdfLine[];
-  labor: ClientSafePdfLine[];
-  totals: ClientSafePdfTotals;
-  issuedDateFormatted: string;
-  validUntilFormatted: string;
-}
-
-function formatDateRo(date: Date): string {
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}.${month}.${year}`;
-}
-
-function formatQuantity(value: number): string {
-  if (Number.isInteger(value)) {
-    return String(value);
-  }
-  return new Intl.NumberFormat('ro-RO', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
-/**
- * Construiește datele strict destinate clientului pentru PDF.
- * NU include niciodată prețurile de achiziție sau procentele de adaos.
- */
-export function buildQuotePdfDataSummary(
-  quote: Quote,
-  company: CompanyProfile,
-): QuotePdfDataSummary {
-  const calculated = calculateQuoteTotals(quote.items, {
-    isVatPayer: company.isVatPayer,
-    vatRate: company.vatRate,
-  });
-
-  const materials: ClientSafePdfLine[] = [];
-  const labor: ClientSafePdfLine[] = [];
-
-  for (const item of calculated.items) {
-    const entry: ClientSafePdfLine = {
-      index: 0,
-      name: item.name,
-      unitLabel: UNIT_LABELS[item.unit],
-      quantity: item.quantity,
-      clientUnitPrice: item.clientUnitPrice,
-      clientTotal: item.clientTotal,
-    };
-
-    if (item.category === 'material') {
-      entry.index = materials.length + 1;
-      materials.push(entry);
-    } else {
-      entry.index = labor.length + 1;
-      labor.push(entry);
-    }
-  }
-
-  const parsedCreated = new Date(quote.createdAt);
-  const issuedDate = Number.isNaN(parsedCreated.getTime()) ? new Date() : parsedCreated;
-  const validUntilDate = new Date(issuedDate.getTime());
-  validUntilDate.setDate(validUntilDate.getDate() + Math.max(0, quote.validityDays));
-
-  return {
-    materials,
-    labor,
-    totals: {
-      materialsSubtotal: calculated.materialsSubtotal,
-      laborSubtotal: calculated.laborSubtotal,
-      subtotal: calculated.subtotal,
-      isVatPayer: calculated.isVatPayer,
-      vatRate: calculated.vatRate,
-      vatAmount: calculated.vatAmount,
-      total: calculated.total,
-    },
-    issuedDateFormatted: formatDateRo(issuedDate),
-    validUntilFormatted: formatDateRo(validUntilDate),
-  };
-}
-
-/**
- * Generează un nume de fișier sigur pentru descărcare și partajare pe WhatsApp.
- */
-export function buildQuotePdfFilename(quote: Quote): string {
-  const safeClient = normalizeSearchText(quote.clientName)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40);
-
-  const safeNumber = quote.quoteNumber.replace(/[^A-Za-z0-9-]+/g, '-');
-  return safeClient ? `Deviz-${safeNumber}-${safeClient}.pdf` : `Deviz-${safeNumber}.pdf`;
-}
 
 function registerRobotoFonts(doc: jsPDF): void {
   doc.addFileToVFS('Roboto-Regular.ttf', ROBOTO_REGULAR_BASE64);
@@ -169,6 +68,10 @@ function drawCompanyLogo(
   }
 }
 
+/**
+ * Generează PDF în estetică minimalistă „Hârtie și Pix”:
+ * fundal alb pur, linii fine #E2E8F0, accent discret #2563EB.
+ */
 export function createQuotePdfDocument(
   quote: Quote,
   company: CompanyProfile,
@@ -186,16 +89,14 @@ export function createQuotePdfDocument(
   const pageHeight = doc.internal.pageSize.getHeight();
   const contentWidth = pageWidth - PAGE_MARGIN * 2;
 
-  // Bandă accent sus
-  doc.setFillColor(15, 23, 42);
-  doc.rect(0, 0, pageWidth, 6, 'F');
-  doc.setFillColor(245, 158, 11);
-  doc.rect(0, 6, pageWidth, 1.5, 'F');
+  // Linie fină de accent #2563EB sus (estetică Hârtie și Pix)
+  doc.setFillColor(37, 99, 235);
+  doc.rect(PAGE_MARGIN, 12, contentWidth, 0.9, 'F');
 
-  let cursorY = 15;
+  let cursorY = 18;
 
   // Antet: Firmă (stânga)
-  const logoOffsetX = drawCompanyLogo(doc, company.logoDataUrl, PAGE_MARGIN, cursorY, 18);
+  const logoOffsetX = drawCompanyLogo(doc, company.logoDataUrl, PAGE_MARGIN, cursorY, 16);
   const companyTextX = PAGE_MARGIN + logoOffsetX;
 
   doc.setFont(FONT_FAMILY, 'bold');
@@ -204,91 +105,98 @@ export function createQuotePdfDocument(
   doc.text(company.name || 'DevizRapid', companyTextX, cursorY + 4.5);
 
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
+  doc.setFontSize(8.8);
+  doc.setTextColor(100, 116, 139);
 
-  let companyMetaY = cursorY + 9.5;
+  let companyMetaY = cursorY + 9.2;
   if (company.cui) {
     doc.text(`CUI / CIF: ${company.cui}`, companyTextX, companyMetaY);
-    companyMetaY += 4.3;
+    companyMetaY += 4.2;
   }
   doc.text(`Telefon: ${company.phone}`, companyTextX, companyMetaY);
-  companyMetaY += 4.3;
+  companyMetaY += 4.2;
   if (company.email) {
     doc.text(`Email: ${company.email}`, companyTextX, companyMetaY);
-    companyMetaY += 4.3;
+    companyMetaY += 4.2;
   }
 
   // Antet: Titlu ofertă și metadate (dreapta)
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(15);
-  doc.setTextColor(29, 78, 216);
-  doc.text('OFERTĂ / DEVIZ', pageWidth - PAGE_MARGIN, cursorY + 4.5, {
+  doc.setFontSize(9.5);
+  doc.setTextColor(37, 99, 235);
+  doc.text('OFERTĂ DE PREȚ', pageWidth - PAGE_MARGIN, cursorY + 4, {
     align: 'right',
   });
 
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(9.5);
+  doc.setFontSize(12);
   doc.setTextColor(15, 23, 42);
-  doc.text(`Nr: ${quote.quoteNumber}`, pageWidth - PAGE_MARGIN, cursorY + 10, {
+  doc.text(`#${quote.quoteNumber}`, pageWidth - PAGE_MARGIN, cursorY + 9.2, {
     align: 'right',
   });
 
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setFontSize(8.8);
-  doc.setTextColor(71, 85, 105);
+  doc.setFontSize(8.6);
+  doc.setTextColor(100, 116, 139);
   doc.text(
     `Data emiterii: ${summary.issuedDateFormatted}`,
     pageWidth - PAGE_MARGIN,
-    cursorY + 14.5,
+    cursorY + 13.8,
     { align: 'right' },
   );
   doc.text(
     `Valabilă până la: ${summary.validUntilFormatted} (${quote.validityDays} zile)`,
     pageWidth - PAGE_MARGIN,
-    cursorY + 18.8,
+    cursorY + 18,
     { align: 'right' },
   );
 
-  cursorY = Math.max(companyMetaY, cursorY + 21) + 5;
+  cursorY = Math.max(companyMetaY, cursorY + 20) + 4;
 
-  // Card Client
+  // Separator fin
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.3);
+  doc.line(PAGE_MARGIN, cursorY, pageWidth - PAGE_MARGIN, cursorY);
+  cursorY += 5;
+
+  // Card Client minimalist (#F8FAFC, bordură #E2E8F0)
   const addressLines = quote.clientAddress
     ? doc.splitTextToSize(`Adresă lucrare: ${quote.clientAddress}`, contentWidth - 8)
     : [];
-  const clientBoxHeight = 16 + addressLines.length * 4.2;
+  const clientBoxHeight = 15.5 + addressLines.length * 4.2;
 
   doc.setFillColor(248, 250, 252);
   doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(PAGE_MARGIN, cursorY, contentWidth, clientBoxHeight, 2.5, 2.5, 'FD');
+  doc.roundedRect(PAGE_MARGIN, cursorY, contentWidth, clientBoxHeight, 1.8, 1.8, 'FD');
 
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(8);
+  doc.setFontSize(7.5);
   doc.setTextColor(100, 116, 139);
-  doc.text('CLIENT', PAGE_MARGIN + 4, cursorY + 5);
+  doc.text('CLIENT', PAGE_MARGIN + 4, cursorY + 4.8);
 
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(11);
+  doc.setFontSize(10.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(quote.clientName, PAGE_MARGIN + 4, cursorY + 10);
+  doc.text(quote.clientName, PAGE_MARGIN + 4, cursorY + 9.6);
 
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(51, 65, 85);
-  doc.text(`Telefon: ${quote.clientPhone}`, PAGE_MARGIN + 4, cursorY + 14.4);
+  doc.setFontSize(8.8);
+  doc.setTextColor(100, 116, 139);
+  doc.text(`Telefon: ${quote.clientPhone}`, PAGE_MARGIN + 4, cursorY + 13.8);
 
   if (addressLines.length > 0) {
-    doc.text(addressLines, PAGE_MARGIN + 4, cursorY + 18.6);
+    doc.text(addressLines, PAGE_MARGIN + 4, cursorY + 18);
   }
 
-  cursorY += clientBoxHeight + 7;
+  cursorY += clientBoxHeight + 8;
 
   const renderCategorySection = (
     title: string,
+    descriptionHeader: string,
+    priceHeader: string,
     subtotalLabel: string,
     rows: ClientSafePdfLine[],
     subtotalValue: number,
-    headFill: [number, number, number],
   ) => {
     if (rows.length === 0) return;
 
@@ -298,10 +206,10 @@ export function createQuotePdfDocument(
     }
 
     doc.setFont(FONT_FAMILY, 'bold');
-    doc.setFontSize(10.5);
+    doc.setFontSize(9.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(title, PAGE_MARGIN, cursorY);
-    cursorY += 2.5;
+    doc.text(title.toUpperCase(), PAGE_MARGIN, cursorY);
+    cursorY += 2.2;
 
     if (quote.hideUnitPrices) {
       const body = rows.map((row) => [
@@ -311,45 +219,43 @@ export function createQuotePdfDocument(
         formatQuantity(row.quantity),
       ]);
 
-      body.push([
-        '',
-        subtotalLabel,
-        '',
-        formatCurrency(subtotalValue),
-      ]);
+      body.push(['', subtotalLabel, '', formatCurrency(subtotalValue)]);
 
       autoTable(doc, {
         startY: cursorY,
         margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
-        head: [['Nr.', 'Denumire', 'U.M.', 'Cant. / Total']],
+        head: [['Nr.', descriptionHeader, 'U.M.', 'Cant. / Total']],
         body,
-        theme: 'grid',
+        theme: 'plain',
         styles: {
           font: FONT_FAMILY,
-          fontSize: 9,
-          textColor: [30, 41, 59],
-          cellPadding: 2.8,
+          fontSize: 8.8,
+          textColor: [15, 23, 42],
+          cellPadding: { top: 2.6, right: 2.5, bottom: 2.6, left: 2.5 },
           lineColor: [226, 232, 240],
-          lineWidth: 0.2,
+          lineWidth: { bottom: 0.25 },
         },
         headStyles: {
           font: FONT_FAMILY,
           fontStyle: 'bold',
-          fillColor: headFill,
-          textColor: [255, 255, 255],
-          fontSize: 9,
+          fillColor: [248, 250, 252],
+          textColor: [100, 116, 139],
+          fontSize: 8.3,
+          lineColor: [226, 232, 240],
+          lineWidth: { top: 0.3, bottom: 0.35 },
         },
         columnStyles: {
-          0: { halign: 'center', cellWidth: 12 },
+          0: { halign: 'center', cellWidth: 11, textColor: [100, 116, 139] },
           1: { halign: 'left' },
-          2: { halign: 'center', cellWidth: 18 },
+          2: { halign: 'center', cellWidth: 18, textColor: [100, 116, 139] },
           3: { halign: 'right', cellWidth: 38 },
         },
         didParseCell: (data) => {
           if (data.section === 'body' && data.row.index === body.length - 1) {
             data.cell.styles.fontStyle = 'bold';
-            data.cell.styles.fillColor = [241, 245, 249];
+            data.cell.styles.fillColor = [248, 250, 252];
             data.cell.styles.textColor = [15, 23, 42];
+            data.cell.styles.lineWidth = { top: 0.35, bottom: 0.35 };
           }
         },
       });
@@ -363,75 +269,73 @@ export function createQuotePdfDocument(
         formatCurrency(row.clientTotal),
       ]);
 
-      body.push([
-        '',
-        subtotalLabel,
-        '',
-        '',
-        '',
-        formatCurrency(subtotalValue),
-      ]);
+      body.push(['', subtotalLabel, '', '', '', formatCurrency(subtotalValue)]);
 
       autoTable(doc, {
         startY: cursorY,
         margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
-        head: [['Nr.', 'Denumire', 'U.M.', 'Cant.', 'Preț unitar', 'Total']],
+        head: [['Nr.', descriptionHeader, 'U.M.', 'Cant.', priceHeader, 'Total']],
         body,
-        theme: 'grid',
+        theme: 'plain',
         styles: {
           font: FONT_FAMILY,
           fontSize: 8.8,
-          textColor: [30, 41, 59],
-          cellPadding: 2.6,
+          textColor: [15, 23, 42],
+          cellPadding: { top: 2.6, right: 2.3, bottom: 2.6, left: 2.3 },
           lineColor: [226, 232, 240],
-          lineWidth: 0.2,
+          lineWidth: { bottom: 0.25 },
         },
         headStyles: {
           font: FONT_FAMILY,
           fontStyle: 'bold',
-          fillColor: headFill,
-          textColor: [255, 255, 255],
-          fontSize: 8.8,
+          fillColor: [248, 250, 252],
+          textColor: [100, 116, 139],
+          fontSize: 8.2,
+          lineColor: [226, 232, 240],
+          lineWidth: { top: 0.3, bottom: 0.35 },
         },
         columnStyles: {
-          0: { halign: 'center', cellWidth: 11 },
+          0: { halign: 'center', cellWidth: 10, textColor: [100, 116, 139] },
           1: { halign: 'left' },
-          2: { halign: 'center', cellWidth: 15 },
-          3: { halign: 'right', cellWidth: 16 },
-          4: { halign: 'right', cellWidth: 30 },
+          2: { halign: 'center', cellWidth: 16, textColor: [100, 116, 139] },
+          3: { halign: 'right', cellWidth: 15 },
+          4: { halign: 'right', cellWidth: 29, textColor: [100, 116, 139] },
           5: { halign: 'right', cellWidth: 32 },
         },
         didParseCell: (data) => {
           if (data.section === 'body' && data.row.index === body.length - 1) {
             data.cell.styles.fontStyle = 'bold';
-            data.cell.styles.fillColor = [241, 245, 249];
+            data.cell.styles.fillColor = [248, 250, 252];
             data.cell.styles.textColor = [15, 23, 42];
+            data.cell.styles.lineWidth = { top: 0.35, bottom: 0.35 };
           }
         },
       });
     }
 
-    cursorY = getLastTableFinalY(doc, cursorY + 20) + 7;
+    cursorY = getLastTableFinalY(doc, cursorY + 20) + 8;
   };
 
   renderCategorySection(
-    '1. Materiale',
+    'Materiale',
+    'Denumire',
+    'Preț unitar',
     'Subtotal Materiale',
     summary.materials,
     summary.totals.materialsSubtotal,
-    [29, 78, 216],
   );
 
   renderCategorySection(
-    '2. Manoperă',
+    'Manoperă',
+    'Descriere lucrare',
+    'Tarif',
     'Subtotal Manoperă',
     summary.labor,
     summary.totals.laborSubtotal,
-    [180, 83, 9],
   );
 
-  // Bloc Totaluri
-  const totalsBlockHeight = summary.totals.isVatPayer ? 42 : 28;
+  // Bloc Totaluri minimalist aliniat dreapta
+  const totalsBlockHeight = summary.totals.isVatPayer ? 42 : 29;
   if (cursorY + totalsBlockHeight > pageHeight - 25) {
     doc.addPage();
     cursorY = 18;
@@ -439,86 +343,75 @@ export function createQuotePdfDocument(
 
   const boxWidth = 86;
   const boxX = pageWidth - PAGE_MARGIN - boxWidth;
+  let rowY = cursorY + 4;
 
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(boxX, cursorY, boxWidth, totalsBlockHeight - 11, 2, 2, 'FD');
-
-  let rowY = cursorY + 6;
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
-
-  doc.text('Total Materiale:', boxX + 4, rowY);
-  doc.setFont(FONT_FAMILY, 'bold');
+  doc.setFontSize(8.8);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Subtotal Materiale:', boxX, rowY);
+  doc.setFont(FONT_FAMILY, 'normal');
   doc.setTextColor(15, 23, 42);
-  doc.text(formatCurrency(summary.totals.materialsSubtotal), boxX + boxWidth - 4, rowY, {
+  doc.text(formatCurrency(summary.totals.materialsSubtotal), boxX + boxWidth, rowY, {
     align: 'right',
   });
-  rowY += 6;
+  rowY += 5.8;
 
-  doc.setFont(FONT_FAMILY, 'normal');
-  doc.setTextColor(71, 85, 105);
-  doc.text('Total Manoperă:', boxX + 4, rowY);
-  doc.setFont(FONT_FAMILY, 'bold');
+  doc.setTextColor(100, 116, 139);
+  doc.text('Subtotal Manoperă:', boxX, rowY);
   doc.setTextColor(15, 23, 42);
-  doc.text(formatCurrency(summary.totals.laborSubtotal), boxX + boxWidth - 4, rowY, {
+  doc.text(formatCurrency(summary.totals.laborSubtotal), boxX + boxWidth, rowY, {
     align: 'right',
   });
 
   if (summary.totals.isVatPayer) {
-    rowY += 6;
-    doc.setDrawColor(203, 213, 225);
-    doc.line(boxX + 4, rowY - 3.5, boxX + boxWidth - 4, rowY - 3.5);
+    rowY += 5.8;
+    doc.setDrawColor(226, 232, 240);
+    doc.line(boxX, rowY - 3.6, boxX + boxWidth, rowY - 3.6);
 
-    doc.setFont(FONT_FAMILY, 'normal');
-    doc.setTextColor(71, 85, 105);
-    doc.text('Subtotal fără TVA:', boxX + 4, rowY);
-    doc.setFont(FONT_FAMILY, 'bold');
+    doc.setTextColor(100, 116, 139);
+    doc.text('Subtotal fără TVA:', boxX, rowY);
     doc.setTextColor(15, 23, 42);
-    doc.text(formatCurrency(summary.totals.subtotal), boxX + boxWidth - 4, rowY, {
+    doc.text(formatCurrency(summary.totals.subtotal), boxX + boxWidth, rowY, {
       align: 'right',
     });
 
-    rowY += 6;
-    doc.setFont(FONT_FAMILY, 'normal');
-    doc.setTextColor(71, 85, 105);
-    doc.text(`TVA (${summary.totals.vatRate}%):`, boxX + 4, rowY);
-    doc.setFont(FONT_FAMILY, 'bold');
+    rowY += 5.8;
+    doc.setTextColor(100, 116, 139);
+    doc.text(`TVA (${summary.totals.vatRate}%):`, boxX, rowY);
     doc.setTextColor(15, 23, 42);
-    doc.text(formatCurrency(summary.totals.vatAmount), boxX + boxWidth - 4, rowY, {
+    doc.text(formatCurrency(summary.totals.vatAmount), boxX + boxWidth, rowY, {
       align: 'right',
     });
   }
 
-  const grandTotalY = cursorY + totalsBlockHeight - 9.5;
-  doc.setFillColor(15, 23, 42);
-  doc.roundedRect(boxX, grandTotalY, boxWidth, 12, 2, 2, 'F');
+  const grandTotalY = rowY + 4;
+  doc.setFillColor(239, 246, 255);
+  doc.rect(boxX - 2, grandTotalY, boxWidth + 4, 11.5, 'F');
+  doc.setDrawColor(37, 99, 235);
+  doc.setLineWidth(0.7);
+  doc.line(boxX - 2, grandTotalY, boxX + boxWidth + 2, grandTotalY);
 
   doc.setFont(FONT_FAMILY, 'bold');
   doc.setFontSize(9);
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(15, 23, 42);
   doc.text(
     summary.totals.isVatPayer ? 'TOTAL (TVA inclus)' : 'TOTAL DE PLATĂ',
-    boxX + 4,
-    grandTotalY + 7.5,
+    boxX + 1,
+    grandTotalY + 7.2,
   );
-  doc.setFontSize(11);
-  doc.setTextColor(251, 191, 36);
-  doc.text(formatCurrency(summary.totals.total), boxX + boxWidth - 4, grandTotalY + 7.5, {
+  doc.setFontSize(11.5);
+  doc.setTextColor(37, 99, 235);
+  doc.text(formatCurrency(summary.totals.total), boxX + boxWidth - 1, grandTotalY + 7.4, {
     align: 'right',
   });
 
   if (!summary.totals.isVatPayer) {
     doc.setFont(FONT_FAMILY, 'normal');
-    doc.setFontSize(7.5);
+    doc.setFontSize(7.6);
     doc.setTextColor(100, 116, 139);
-    doc.text(
-      'Emitent neplătitor de TVA.',
-      boxX + boxWidth,
-      grandTotalY + 16,
-      { align: 'right' },
-    );
+    doc.text('Emitent neplătitor de TVA.', boxX + boxWidth, grandTotalY + 15.5, {
+      align: 'right',
+    });
   }
 
   cursorY = grandTotalY + (summary.totals.isVatPayer ? 18 : 22);
@@ -529,61 +422,66 @@ export function createQuotePdfDocument(
 
   if (termsText || notesText) {
     const termsLines = termsText
-      ? doc.splitTextToSize(termsText, contentWidth - 4)
+      ? doc.splitTextToSize(termsText, contentWidth)
       : [];
     const notesLines = notesText
-      ? doc.splitTextToSize(notesText, contentWidth - 4)
+      ? doc.splitTextToSize(notesText, contentWidth)
       : [];
     const extraHeight =
-      (termsLines.length ? 8 + termsLines.length * 4.5 : 0) +
-      (notesLines.length ? 8 + notesLines.length * 4.5 : 0);
+      (termsLines.length ? 8 + termsLines.length * 4.4 : 0) +
+      (notesLines.length ? 8 + notesLines.length * 4.4 : 0);
 
-    if (cursorY + extraHeight > pageHeight - 18) {
+    if (cursorY + extraHeight > pageHeight - 20) {
       doc.addPage();
       cursorY = 18;
     }
 
     doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.3);
     doc.line(PAGE_MARGIN, cursorY, pageWidth - PAGE_MARGIN, cursorY);
     cursorY += 5.5;
 
     if (termsLines.length > 0) {
       doc.setFont(FONT_FAMILY, 'bold');
-      doc.setFontSize(9);
+      doc.setFontSize(8.6);
       doc.setTextColor(15, 23, 42);
-      doc.text('Condiții de plată și valabilitate:', PAGE_MARGIN, cursorY);
-      cursorY += 4.5;
+      doc.text('Condiții de plată:', PAGE_MARGIN, cursorY);
+      cursorY += 4.3;
 
       doc.setFont(FONT_FAMILY, 'normal');
-      doc.setFontSize(8.8);
-      doc.setTextColor(71, 85, 105);
+      doc.setFontSize(8.6);
+      doc.setTextColor(100, 116, 139);
       doc.text(termsLines, PAGE_MARGIN, cursorY);
-      cursorY += termsLines.length * 4.5 + 3.5;
+      cursorY += termsLines.length * 4.4 + 3.5;
     }
 
     if (notesLines.length > 0) {
       doc.setFont(FONT_FAMILY, 'bold');
-      doc.setFontSize(9);
+      doc.setFontSize(8.6);
       doc.setTextColor(15, 23, 42);
       doc.text('Observații:', PAGE_MARGIN, cursorY);
-      cursorY += 4.5;
+      cursorY += 4.3;
 
       doc.setFont(FONT_FAMILY, 'normal');
-      doc.setFontSize(8.8);
-      doc.setTextColor(71, 85, 105);
+      doc.setFontSize(8.6);
+      doc.setTextColor(100, 116, 139);
       doc.text(notesLines, PAGE_MARGIN, cursorY);
     }
   }
 
-  // Subsol pe fiecare pagină
+  // Subsol curat pe fiecare pagină cu mențiunea automată de valabilitate
   const pageCount = doc.getNumberOfPages();
   for (let page = 1; page <= pageCount; page += 1) {
     doc.setPage(page);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.25);
+    doc.line(PAGE_MARGIN, pageHeight - 13, pageWidth - PAGE_MARGIN, pageHeight - 13);
+
     doc.setFont(FONT_FAMILY, 'normal');
-    doc.setFontSize(7.8);
-    doc.setTextColor(148, 163, 184);
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
     doc.text(
-      `Document generat cu DevizRapid • ${quote.quoteNumber}`,
+      `Ofertă valabilă până la data de ${summary.validUntilFormatted}`,
       PAGE_MARGIN,
       pageHeight - 8,
     );

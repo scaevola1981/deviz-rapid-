@@ -21,8 +21,8 @@ export default defineConfig({
         description:
           'Aplicație offline-first pentru meșteri din România: oferte și devize PDF rapid de pe telefon.',
         lang: 'ro',
-        theme_color: '#0f172a',
-        background_color: '#f1f5f9',
+        theme_color: '#2563EB',
+        background_color: '#F8FAFC',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

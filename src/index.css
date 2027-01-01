@@ -1,5 +1,61 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --canvas: #f8fafc;
+  --paper: #ffffff;
+  --border-hairline: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --profit: #059669;
+  --private-band: #f1f5f9;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.font-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-sheet {
+  background-color: var(--paper);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.03),
+    0 6px 20px rgb(15 23 42 / 0.03);
+}
+
+.paper-input {
+  border: 1px solid transparent;
+  background-color: transparent;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.paper-input:hover {
+  border-color: #e2e8f0;
+  background-color: #f8fafc;
+}
+
+.paper-input:focus-visible {
+  outline: none;
+  border-color: #2563eb;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 0.12);
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -7,7 +63,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(15 23 42 / 0.42);
   backdrop-filter: blur(2px);
 }
 
@@ -24,11 +80,52 @@ dialog::backdrop {
 }
 
 input[type="checkbox"][switch] {
-  accent-color: #1d4ed8;
+  accent-color: #2563eb;
   cursor: pointer;
 }
 
 input[type="checkbox"][switch]:focus-visible {
-  outline: 3px solid #d97706;
-  outline-offset: 4px;
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+input[type="range"].markup-slider {
+  accent-color: #059669;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .paper-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  dialog {
+    position: static !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  dialog::backdrop {
+    display: none !important;
+  }
 }

@@ -105,27 +105,28 @@ export function CatalogScreen() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="paper-sheet flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 id={headingId} className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 id={headingId} className="text-lg font-bold tracking-tight text-[#0F172A]">
             Catalog Materiale & Manoperă
           </h1>
-          <p className="text-sm text-slate-600">
-            {catalog.length} {catalog.length === 1 ? 'reper salvat' : 'repere salvate'} offline.
+          <p className="text-xs text-[#64748B]">
+            <span className="font-num">{catalog.length}</span>{' '}
+            {catalog.length === 1 ? 'reper salvat' : 'repere salvate'} offline.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
-          <Plus className="h-5 w-5" aria-hidden="true" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Adaugă reper
         </button>
       </div>
 
-      <search className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <search className="paper-sheet space-y-3 rounded-xl p-4">
         <div className="space-y-1.5">
           <label htmlFor={searchId} className="visually-hidden">
             Caută în catalog
@@ -236,26 +237,26 @@ export function CatalogScreen() {
             return (
               <li
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm"
+                className="paper-sheet flex items-center justify-between gap-3 rounded-xl p-3.5"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="text-base font-semibold leading-snug text-slate-900">
+                  <p className="text-sm font-semibold leading-snug text-[#0F172A]">
                     {item.name}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                         isMaterial
-                          ? 'border-blue-200 bg-blue-50 text-blue-800'
-                          : 'border-amber-200 bg-amber-50 text-amber-800'
+                          ? 'border-blue-200 bg-blue-50 text-[#2563EB]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Icon className="h-3 w-3" aria-hidden="true" />
                       {CATEGORY_LABELS[item.category]}
                     </span>
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="font-num text-sm font-semibold text-[#0F172A]">
                       {formatCurrency(item.basePrice)}
-                      <span className="font-normal text-slate-500">
+                      <span className="font-sans text-xs font-normal text-[#64748B]">
                         {' '}
                         / {UNIT_LABELS[item.unit]}
                       </span>
