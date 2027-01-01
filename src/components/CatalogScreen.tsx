@@ -1,13 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import {
-  Package,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import type { CatalogItem, ItemCategory } from '../types';
 import { formatCurrency } from '../utils/calculations';
@@ -60,12 +52,8 @@ export function CatalogScreen() {
   const filteredItems = useMemo(() => {
     const normalizedQuery = normalizeSearchText(query);
     return catalog.filter((item) => {
-      if (filter !== 'toate' && item.category !== filter) {
-        return false;
-      }
-      if (!normalizedQuery) {
-        return true;
-      }
+      if (filter !== 'toate' && item.category !== filter) return false;
+      if (!normalizedQuery) return true;
       const haystack = normalizeSearchText(
         `${item.name} ${CATEGORY_LABELS[item.category]} ${UNIT_LABELS[item.unit]}`,
       );
@@ -98,42 +86,36 @@ export function CatalogScreen() {
     }
   };
 
-  const handleResetFilters = () => {
-    setQuery('');
-    setFilter('toate');
-  };
-
   return (
-    <section aria-labelledby={headingId} className="space-y-4">
-      <div className="paper-sheet flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 id={headingId} className="text-lg font-bold tracking-tight text-[#0F172A]">
-            Catalog Materiale & Manoperă
-          </h1>
-          <p className="text-xs text-[#64748B]">
-            <span className="font-num">{catalog.length}</span>{' '}
-            {catalog.length === 1 ? 'reper salvat' : 'repere salvate'} offline.
-          </p>
+    <section aria-labelledby={headingId}>
+      <div className="paper-sheet rounded-lg px-5 py-6 sm:px-8 sm:py-8">
+        <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+          <div>
+            <h1 id={headingId} className="text-lg font-semibold tracking-tight text-[#0F172A]">
+              Catalog prețuri
+            </h1>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              <span className="font-num">{catalog.length}</span>{' '}
+              {catalog.length === 1 ? 'reper salvat' : 'repere salvate'} offline
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#2563EB] px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Adaugă reper
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Adaugă reper
-        </button>
-      </div>
-
-      <search className="paper-sheet space-y-3 rounded-xl p-4">
-        <div className="space-y-1.5">
-          <label htmlFor={searchId} className="visually-hidden">
-            Caută în catalog
-          </label>
+        <search className="space-y-3 border-b border-[#E2E8F0] py-4">
           <div className="relative">
+            <label htmlFor={searchId} className="visually-hidden">
+              Caută în catalog
+            </label>
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
               aria-hidden="true"
             />
             <input
@@ -145,148 +127,111 @@ export function CatalogScreen() {
               spellCheck={false}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Caută (ex: teava, priza, cablu, centrala)..."
-              className="min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 pr-12 pl-11 text-base text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+              placeholder="Caută material sau lucrare..."
+              className="min-h-10 w-full border-b border-[#E2E8F0] bg-transparent pr-8 pl-6 text-base text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Șterge căutarea"
-                className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-700"
+                className="absolute top-1/2 right-0 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#0F172A]"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
-        </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          {(
-            [
-              { id: 'toate', label: 'Toate', count: counts.toate },
-              { id: 'material', label: 'Materiale', count: counts.material },
-              { id: 'manopera', label: 'Manoperă', count: counts.manopera },
-            ] as const
-          ).map((option) => {
-            const isActive = filter === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setFilter(option.id)}
-                aria-pressed={isActive}
-                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
-                  isActive
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <span>{option.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${
+          <div className="flex gap-4 text-xs">
+            {(
+              [
+                { id: 'toate', label: 'Toate', count: counts.toate },
+                { id: 'material', label: 'Materiale', count: counts.material },
+                { id: 'manopera', label: 'Manoperă', count: counts.manopera },
+              ] as const
+            ).map((option) => {
+              const isActive = filter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setFilter(option.id)}
+                  aria-pressed={isActive}
+                  className={`pb-1 transition-colors ${
                     isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-200 text-slate-700'
+                      ? 'border-b-2 border-[#0F172A] font-semibold text-[#0F172A]'
+                      : 'text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
-                  {option.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </search>
+                  {option.label}{' '}
+                  <span className="font-num text-[11px] text-[#94A3B8]">
+                    {option.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </search>
 
-      {filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
-          <Package className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
-          <p className="mt-3 text-base font-bold text-slate-900">
-            Niciun reper găsit
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {query || filter !== 'toate'
-              ? 'Încearcă un alt termen de căutare sau schimbă filtrul de categorie.'
-              : 'Catalogul este gol. Adaugă primul material sau serviciu de manoperă.'}
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {filteredItems.length === 0 ? (
+          <div className="py-12 text-center text-sm text-[#64748B]">
+            <p>Niciun reper găsit.</p>
             {(query || filter !== 'toate') && (
               <button
                 type="button"
-                onClick={handleResetFilters}
-                className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                onClick={() => {
+                  setQuery('');
+                  setFilter('toate');
+                }}
+                className="mt-2 text-xs font-medium text-[#2563EB] hover:underline"
               >
                 Resetează căutarea
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              className="min-h-11 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white hover:bg-blue-800"
-            >
-              + Adaugă reper
-            </button>
           </div>
-        </div>
-      ) : (
-        <ul className="space-y-2.5" aria-label="Lista de repere din catalog">
-          {filteredItems.map((item) => {
-            const isMaterial = item.category === 'material';
-            const Icon = isMaterial ? Package : Wrench;
-
-            return (
+        ) : (
+          <ul className="divide-y divide-[#E2E8F0]" aria-label="Lista de repere din catalog">
+            {filteredItems.map((item) => (
               <li
                 key={item.id}
-                className="paper-sheet flex items-center justify-between gap-3 rounded-xl p-3.5"
+                className="flex items-center justify-between gap-3 py-3"
               >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="text-sm font-semibold leading-snug text-[#0F172A]">
-                    {item.name}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-medium text-[#0F172A]">{item.name}</p>
+                  <p className="text-[11px] text-[#64748B]">
+                    {CATEGORY_LABELS[item.category]}
                   </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                        isMaterial
-                          ? 'border-blue-200 bg-blue-50 text-[#2563EB]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
-                      }`}
-                    >
-                      <Icon className="h-3 w-3" aria-hidden="true" />
-                      {CATEGORY_LABELS[item.category]}
-                    </span>
-                    <span className="font-num text-sm font-semibold text-[#0F172A]">
-                      {formatCurrency(item.basePrice)}
-                      <span className="font-sans text-xs font-normal text-[#64748B]">
-                        {' '}
-                        / {UNIT_LABELS[item.unit]}
-                      </span>
-                    </span>
-                  </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="font-num text-[13.5px] font-medium text-[#0F172A]">
+                    {formatCurrency(item.basePrice)}
+                    <span className="font-sans text-xs font-normal text-[#64748B]">
+                      /{UNIT_LABELS[item.unit]}
+                    </span>
+                  </span>
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(item)}
                     aria-label={`Editează ${item.name}`}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                    className="p-1.5 text-[#94A3B8] hover:text-[#0F172A]"
                   >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setItemToDelete(item)}
                     aria-label={`Șterge ${item.name}`}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                    className="p-1.5 text-[#94A3B8] hover:text-rose-600"
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </li>
-            );
-          })}
-        </ul>
-      )}
+            ))}
+          </ul>
+        )}
+      </div>
 
       <CatalogItemModal
         isOpen={isModalOpen}
@@ -304,33 +249,29 @@ export function CatalogScreen() {
           }
           setItemToDelete(null);
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-[#E2E8F0] bg-white p-5 text-[#0F172A] shadow-xl"
       >
-        <h1 id={deleteTitleId} className="text-lg font-bold text-slate-900">
+        <h1 id={deleteTitleId} className="text-base font-semibold text-[#0F172A]">
           Ștergi reperul?
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Reperul{' '}
-          <strong className="font-semibold text-slate-900">
-            {itemToDelete?.name}
-          </strong>{' '}
-          va fi eliminat din catalog. Ofertele existente rămân neschimbate.
+        <p className="mt-2 text-sm text-[#64748B]">
+          Reperul <strong className="font-semibold text-[#0F172A]">{itemToDelete?.name}</strong> va fi eliminat din catalog.
         </p>
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             autoFocus
             onClick={() => setItemToDelete(null)}
-            className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="min-h-10 rounded-md border border-[#E2E8F0] bg-white px-4 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
           >
             Anulează
           </button>
           <button
             type="button"
             onClick={handleConfirmDelete}
-            className="min-h-12 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+            className="min-h-10 rounded-md bg-rose-600 px-4 text-xs font-semibold text-white hover:bg-rose-700"
           >
-            Șterge reperul
+            Șterge
           </button>
         </div>
       </dialog>

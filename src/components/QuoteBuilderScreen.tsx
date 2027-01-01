@@ -1,14 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  BookOpen,
-  Eye,
-  FileDown,
-  Lock,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { Eye, Lock, Plus, X } from 'lucide-react';
 import { getNextQuoteNumber, useAppStore } from '../store/useAppStore';
 import type {
   CatalogItem,
@@ -25,7 +16,6 @@ import {
 } from '../utils/calculations';
 import {
   MEASUREMENT_UNITS,
-  STATUS_BADGE_CLASSES,
   STATUS_LABELS,
   UNIT_LABELS,
   parseDecimalInput,
@@ -59,21 +49,21 @@ interface InlineDecimalCellProps {
   ariaLabel: string;
   value: number;
   onChange: (nextValue: number) => void;
-  align?: 'left' | 'right';
+  placeholder?: string;
 }
 
 function InlineDecimalCell({
   ariaLabel,
   value,
   onChange,
-  align = 'right',
+  placeholder = '0',
 }: InlineDecimalCellProps) {
-  const [text, setText] = useState(String(value));
+  const [text, setText] = useState(value === 0 ? '' : String(value));
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
     if (!isFocused) {
-      setText(String(value));
+      setText(value === 0 ? '' : String(value));
     }
   }, [value, isFocused]);
 
@@ -83,28 +73,36 @@ function InlineDecimalCell({
       inputMode="decimal"
       aria-label={ariaLabel}
       value={text}
+      placeholder={placeholder}
       onFocus={() => setIsFocused(true)}
       onBlur={() => {
         setIsFocused(false);
+        if (text.trim() === '') {
+          onChange(0);
+          setText('');
+          return;
+        }
         const parsed = parseDecimalInput(text);
         if (!Number.isFinite(parsed) || parsed < 0) {
-          setText(String(value));
+          setText(value === 0 ? '' : String(value));
         } else {
-          setText(String(parsed));
+          setText(parsed === 0 ? '' : String(parsed));
           onChange(parsed);
         }
       }}
       onChange={(e) => {
         const raw = e.target.value;
         setText(raw);
+        if (raw.trim() === '') {
+          onChange(0);
+          return;
+        }
         const parsed = parseDecimalInput(raw);
         if (Number.isFinite(parsed) && parsed >= 0) {
           onChange(parsed);
         }
       }}
-      className={`paper-input font-num min-h-10 w-full rounded-md px-2 text-base font-medium text-[#0F172A] sm:text-sm ${
-        align === 'right' ? 'text-right' : 'text-left'
-      }`}
+      className="font-num min-h-9 w-full rounded bg-transparent px-1.5 text-right text-base text-[#0F172A] placeholder:text-slate-300 hover:bg-[#F8FAFC] focus-visible:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] sm:text-[13px]"
     />
   );
 }
@@ -120,7 +118,6 @@ interface QuoteBuilderScreenProps {
 interface FormErrors {
   clientName?: string;
   clientPhone?: string;
-  validityDays?: string;
   items?: string;
 }
 
@@ -132,7 +129,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
   const updateCompany = useAppStore((state) => state.updateCompany);
   const addQuote = useAppStore((state) => state.addQuote);
   const updateQuote = useAppStore((state) => state.updateQuote);
-  const setActiveTab = useAppStore((state) => state.setActiveTab);
+  const startNewQuote = useAppStore((state) => state.startNewQuote);
 
   const editingQuote = useMemo(
     () => (editingQuoteId ? quotes.find((q) => q.id === editingQuoteId) ?? null : null),
@@ -215,9 +212,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
   const materialBaseCost = useMemo(() => {
     let sum = 0;
     for (const calc of totals.items) {
-      if (calc.category === 'material') {
-        sum += calc.baseTotal;
-      }
+      if (calc.category === 'material') sum += calc.baseTotal;
     }
     return sum;
   }, [totals.items]);
@@ -225,9 +220,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
   const materialProfit = useMemo(() => {
     let sum = 0;
     for (const calc of totals.items) {
-      if (calc.category === 'material') {
-        sum += calc.markupProfit;
-      }
+      if (calc.category === 'material') sum += calc.markupProfit;
     }
     return sum;
   }, [totals.items]);
@@ -250,17 +243,13 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
       markupPercent: category === 'material' ? markupPercent : 0,
     };
     setItems((prev) => [...prev, newLine]);
-    if (errors.items) {
-      setErrors((prev) => ({ ...prev, items: undefined }));
-    }
+    if (errors.items) setErrors((prev) => ({ ...prev, items: undefined }));
   };
 
   const handleAddFromCatalog = (catalogItem: CatalogItem) => {
     const newLine = createLineItemFromCatalog(catalogItem, markupPercent);
     setItems((prev) => [...prev, newLine]);
-    if (errors.items) {
-      setErrors((prev) => ({ ...prev, items: undefined }));
-    }
+    if (errors.items) setErrors((prev) => ({ ...prev, items: undefined }));
   };
 
   const handleLinePatch = (lineId: string, patch: Partial<QuoteLineItem>) => {
@@ -319,12 +308,9 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
     if (!clientPhone.trim()) {
       nextErrors.clientPhone = 'Introdu telefonul clientului.';
     }
-    if (!Number.isFinite(validityDays) || validityDays < 1 || validityDays > 365) {
-      nextErrors.validityDays = 'Alege între 1 și 365 de zile.';
-    }
     if (cleanedItems.length === 0) {
       nextErrors.items =
-        'Adaugă cel puțin un material sau o lucrare de manoperă cu denumire.';
+        'Adaugă cel puțin un material sau o lucrare cu denumire.';
     }
 
     setErrors(nextErrors);
@@ -363,32 +349,33 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
     onQuoteSaved(created, false, { openPdf: shouldOpenPdf });
   };
 
-  const renderSectionTable = (
+  const renderSection = (
     category: ItemCategory,
     sectionTitle: string,
     rows: QuoteLineItem[],
     subtotal: number,
-    priceColumnLabel: string,
+    priceLabel: string,
     namePlaceholder: string,
-    addButtonLabel: string,
+    addLabel: string,
   ) => (
-    <section className="space-y-2.5">
-      <div className="flex items-baseline justify-between border-b border-[#E2E8F0] pb-2">
-        <h2 className="text-xs font-bold tracking-[0.07em] text-[#0F172A] uppercase">
+    <section className="space-y-2">
+      <div className="flex items-baseline justify-between border-b border-[#0F172A]/15 pb-1.5">
+        <h2 className="text-[11px] font-semibold tracking-[0.12em] text-[#64748B] uppercase">
           {sectionTitle}
         </h2>
-        <span className="font-num text-sm font-semibold text-[#0F172A]">
+        <span className="font-num text-[13px] font-semibold text-[#0F172A]">
           {formatCurrency(subtotal)}
         </span>
       </div>
 
       {rows.length > 0 && (
         <>
-          <div className="hidden grid-cols-[1fr_76px_72px_96px_104px_32px] items-center gap-1.5 border-b border-[#E2E8F0] pb-1.5 text-[11px] font-medium text-[#64748B] sm:grid">
+          {/* Antet coloane desktop */}
+          <div className="hidden grid-cols-[1fr_72px_68px_90px_106px_28px] items-center gap-2 border-b border-[#E2E8F0] pb-1.5 text-[11px] text-[#64748B] sm:grid">
             <span>{category === 'material' ? 'Denumire' : 'Descriere lucrare'}</span>
             <span className="text-center">U.M.</span>
             <span className="text-right">Cant.</span>
-            <span className="text-right">{priceColumnLabel}</span>
+            <span className="text-right">{priceLabel}</span>
             <span className="text-right">Total</span>
             <span />
           </div>
@@ -400,8 +387,9 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
               return (
                 <li
                   key={row.id}
-                  className="py-2.5 sm:grid sm:grid-cols-[1fr_76px_72px_96px_104px_32px] sm:items-center sm:gap-1.5 sm:py-1.5"
+                  className="group py-2.5 sm:grid sm:grid-cols-[1fr_72px_68px_90px_106px_28px] sm:items-center sm:gap-2 sm:py-1.5"
                 >
+                  {/* Rând 1 mobil / Coloana 1 desktop */}
                   <div className="flex items-center gap-1 sm:contents">
                     <input
                       type="text"
@@ -416,19 +404,28 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
                         }
                       }}
                       placeholder={namePlaceholder}
-                      className="paper-input min-h-10 min-w-0 flex-1 rounded-md px-2 text-base font-medium text-[#0F172A] placeholder:font-normal placeholder:text-slate-400 sm:text-sm"
+                      className="min-h-9 min-w-0 flex-1 rounded bg-transparent px-1 text-base font-medium text-[#0F172A] placeholder:font-normal placeholder:text-slate-300 hover:bg-[#F8FAFC] focus-visible:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] sm:text-[13.5px]"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemoveLine(row.id)}
                       aria-label={`Șterge ${row.name || sectionTitle}`}
-                      className="no-print inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#64748B] hover:bg-rose-50 hover:text-rose-600 sm:order-last sm:h-8 sm:w-8"
+                      className="no-print inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-600 sm:order-last sm:h-7 sm:w-7"
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="mt-1.5 grid grid-cols-[74px_68px_1fr_auto] items-center gap-1.5 sm:contents">
+                  {/* Rând 2 mobil / Coloanele 2–5 desktop */}
+                  <div className="mt-1 grid grid-cols-[54px_70px_14px_76px_1fr] items-center gap-1 pl-1 sm:contents">
+                    <div className="sm:order-3">
+                      <InlineDecimalCell
+                        ariaLabel="Cantitate"
+                        value={row.quantity}
+                        onChange={(quantity) => handleLinePatch(row.id, { quantity })}
+                      />
+                    </div>
+
                     <select
                       aria-label="Unitate de măsură"
                       value={row.unit}
@@ -437,7 +434,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
                           unit: e.target.value as MeasurementUnit,
                         })
                       }
-                      className="paper-input min-h-10 rounded-md px-1 text-center text-sm text-[#64748B] sm:text-xs"
+                      className="min-h-9 rounded bg-transparent px-1 text-center text-xs text-[#64748B] hover:bg-[#F8FAFC] focus-visible:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] sm:order-2"
                     >
                       {MEASUREMENT_UNITS.map((option) => (
                         <option key={option} value={option}>
@@ -446,26 +443,29 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
                       ))}
                     </select>
 
-                    <InlineDecimalCell
-                      ariaLabel="Cantitate"
-                      value={row.quantity}
-                      onChange={(quantity) => handleLinePatch(row.id, { quantity })}
-                    />
+                    <span
+                      aria-hidden="true"
+                      className="text-center text-xs text-slate-300 sm:hidden"
+                    >
+                      ×
+                    </span>
 
-                    <InlineDecimalCell
-                      ariaLabel={priceColumnLabel}
-                      value={row.baseUnitPrice}
-                      onChange={(baseUnitPrice) =>
-                        handleLinePatch(row.id, { baseUnitPrice })
-                      }
-                    />
+                    <div className="sm:order-4">
+                      <InlineDecimalCell
+                        ariaLabel={priceLabel}
+                        value={row.baseUnitPrice}
+                        onChange={(baseUnitPrice) =>
+                          handleLinePatch(row.id, { baseUnitPrice })
+                        }
+                      />
+                    </div>
 
-                    <div className="text-right">
-                      <p className="font-num text-sm font-semibold text-[#0F172A]">
+                    <div className="text-right sm:order-5">
+                      <p className="font-num text-[13.5px] font-medium text-[#0F172A]">
                         {formatCurrency(calc.clientTotal)}
                       </p>
                       {calc.markupProfit > 0 && (
-                        <p className="no-print font-num text-[10px] font-medium text-[#059669]">
+                        <p className="no-print font-num text-[10px] text-[#059669]">
                           +{formatCurrency(calc.markupProfit)}
                         </p>
                       )}
@@ -478,21 +478,23 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
         </>
       )}
 
-      <div className="no-print flex flex-wrap items-center gap-3 pt-1">
+      <div className="no-print flex items-center gap-2 pt-1 text-xs">
         <button
           type="button"
           onClick={() => handleAddEmptyRow(category)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-blue-50"
+          className="inline-flex min-h-8 items-center gap-1 font-medium text-[#2563EB] hover:underline"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          {addButtonLabel}
+          {addLabel}
         </button>
+        <span className="text-[#CBD5E1]" aria-hidden="true">
+          ·
+        </span>
         <button
           type="button"
           onClick={() => setPickerCategory(category)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+          className="min-h-8 text-[#64748B] hover:text-[#0F172A] hover:underline"
         >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           Din catalog
         </button>
       </div>
@@ -500,479 +502,478 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="no-print flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab('oferte')}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[#64748B] transition-colors hover:bg-white hover:text-[#0F172A]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Înapoi la Oferte
-        </button>
+    <div className="space-y-3">
+      {/* Bară discretă de control deasupra foii */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#64748B]">
+        <div className="flex items-center gap-3">
+          {editingQuote ? (
+            <>
+              <button
+                type="button"
+                onClick={startNewQuote}
+                className="inline-flex items-center gap-1 font-medium text-[#64748B] hover:text-[#0F172A]"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Ofertă nouă
+              </button>
+              <span className="text-[#CBD5E1]" aria-hidden="true">
+                ·
+              </span>
+              <label htmlFor="quote-status-select" className="visually-hidden">
+                Status ofertă
+              </label>
+              <select
+                id="quote-status-select"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as QuoteStatus)}
+                className="rounded bg-transparent py-1 pr-1 font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB]"
+              >
+                {QUOTE_STATUSES.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {STATUS_LABELS[opt]}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : (
+            <span className="font-medium text-[#64748B]">Ciornă nouă</span>
+          )}
+        </div>
 
-        {editingQuote && (
-          <div className="flex flex-wrap gap-1">
-            {QUOTE_STATUSES.map((opt) => {
-              const isSelected = status === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setStatus(opt)}
-                  aria-pressed={isSelected}
-                  className={`min-h-8 rounded-md border px-2.5 text-[11px] font-medium transition-colors ${
-                    isSelected
-                      ? STATUS_BADGE_CLASSES[opt]
-                      : 'border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {STATUS_LABELS[opt]}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <button
+          type="submit"
+          form="quote-builder-form"
+          onClick={() => {
+            openPdfAfterSaveRef.current = false;
+          }}
+          className="font-medium text-[#64748B] hover:text-[#0F172A] hover:underline"
+        >
+          Salvează ciornă
+        </button>
       </div>
 
+      {/* Foaia albă WYSIWYG „Hârtie și Pix” */}
       <form
         id="quote-builder-form"
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4"
+        className="paper-sheet space-y-8 rounded-lg px-5 py-6 sm:px-10 sm:py-9"
       >
-        <article className="paper-sheet space-y-7 rounded-xl p-4 sm:p-8">
-          <div className="h-0.5 w-full bg-[#2563EB]" aria-hidden="true" />
-
-          {/* 1. Antet ofertă editabil inline */}
-          <header className="grid grid-cols-1 gap-5 border-b border-[#E2E8F0] pb-6 sm:grid-cols-2">
-            <div className="flex items-start gap-3">
-              {company.logoDataUrl && (
-                <img
-                  src={company.logoDataUrl}
-                  alt={`Logo ${company.name}`}
-                  className="h-12 w-12 shrink-0 rounded-md object-contain"
-                />
-              )}
-              <div className="min-w-0 flex-1 space-y-1">
-                <label htmlFor="inline-company-name" className="visually-hidden">
-                  Nume firmă sau meșter
-                </label>
-                <input
-                  id="inline-company-name"
-                  type="text"
-                  value={company.name}
-                  onChange={(e) => updateCompany({ name: e.target.value })}
-                  placeholder="Nume firmă / Meșter"
-                  className="paper-input w-full rounded-md px-1.5 py-0.5 text-lg font-bold tracking-tight text-[#0F172A] placeholder:text-slate-400"
-                />
-                <label htmlFor="inline-company-phone" className="visually-hidden">
-                  Telefon firmă sau meșter
-                </label>
-                <input
-                  id="inline-company-phone"
-                  type="tel"
-                  inputMode="tel"
-                  value={company.phone}
-                  onChange={(e) => updateCompany({ phone: e.target.value })}
-                  placeholder="Telefon contact"
-                  className="paper-input font-num w-full rounded-md px-1.5 py-0.5 text-sm text-[#64748B] placeholder:text-slate-400"
-                />
-                {company.cui && (
-                  <p className="px-1.5 text-xs text-[#64748B]">
-                    CUI: <span className="font-num">{company.cui}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2 sm:text-right">
-              <div>
-                <h1
-                  id={headingId}
-                  className="text-xs font-bold tracking-[0.09em] text-[#2563EB] uppercase"
-                >
-                  OFERTĂ DE PREȚ{' '}
-                  <span className="font-num text-[#0F172A]">#{previewQuoteNumber}</span>
-                </h1>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  Data emiterii:{' '}
-                  <span className="font-num font-medium text-[#0F172A]">
-                    {issuedDateFormatted}
-                  </span>
-                </p>
-              </div>
-
-              <div className="no-print flex flex-wrap items-center gap-1 sm:justify-end">
-                <span className="mr-1 text-[11px] font-medium text-[#64748B]">
-                  Valabilitate:
-                </span>
-                {VALIDITY_SHORTCUTS.map((days) => {
-                  const selected = validityDays === days;
-                  return (
-                    <button
-                      key={days}
-                      type="button"
-                      onClick={() => setValidityDays(days)}
-                      aria-pressed={selected}
-                      className={`min-h-8 rounded-md border px-2.5 text-[11px] font-semibold transition-colors ${
-                        selected
-                          ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-[#2563EB] hover:text-[#0F172A]'
-                      }`}
-                    >
-                      {days} zile
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="text-xs text-[#64748B]">
-                Expiră la:{' '}
-                <span className="font-num font-semibold text-[#0F172A]">
-                  {validUntilFormatted}
-                </span>
-              </p>
-            </div>
-          </header>
-
-          {/* Date Client */}
-          <section className="space-y-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/70 p-4">
-            <p className="text-[11px] font-bold tracking-[0.07em] text-[#64748B] uppercase">
-              Date client
-            </p>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label htmlFor="client-name" className="block text-[11px] font-medium text-[#64748B]">
-                  Nume client <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  ref={clientNameRef}
-                  id="client-name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  value={clientName}
-                  onChange={(e) => {
-                    setClientName(e.target.value);
-                    if (errors.clientName) {
-                      setErrors((prev) => ({ ...prev, clientName: undefined }));
-                    }
-                  }}
-                  aria-invalid={errors.clientName ? 'true' : undefined}
-                  placeholder="Ex: Andrei Popescu"
-                  className={`min-h-11 w-full rounded-md border bg-white px-3 text-base text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
-                    errors.clientName ? 'border-rose-500' : 'border-[#E2E8F0]'
-                  }`}
-                />
-                {errors.clientName && (
-                  <p className="text-xs font-medium text-rose-600">{errors.clientName}</p>
-                )}
-              </div>
-
-              <div className="space-y-1">
-                <label htmlFor="client-phone" className="block text-[11px] font-medium text-[#64748B]">
-                  Telefon client <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  ref={clientPhoneRef}
-                  id="client-phone"
-                  type="tel"
-                  inputMode="tel"
-                  required
-                  autoComplete="tel"
-                  value={clientPhone}
-                  onChange={(e) => {
-                    setClientPhone(e.target.value);
-                    if (errors.clientPhone) {
-                      setErrors((prev) => ({ ...prev, clientPhone: undefined }));
-                    }
-                  }}
-                  aria-invalid={errors.clientPhone ? 'true' : undefined}
-                  placeholder="Ex: 0722 987 654"
-                  className={`font-num min-h-11 w-full rounded-md border bg-white px-3 text-base text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
-                    errors.clientPhone ? 'border-rose-500' : 'border-[#E2E8F0]'
-                  }`}
-                />
-                {errors.clientPhone && (
-                  <p className="text-xs font-medium text-rose-600">{errors.clientPhone}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="client-address" className="block text-[11px] font-medium text-[#64748B]">
-                Adresă lucrare (opțional)
+        {/* 1. Antet ofertă editabil inline */}
+        <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+          <div className="flex items-start gap-3">
+            {company.logoDataUrl && (
+              <img
+                src={company.logoDataUrl}
+                alt={`Logo ${company.name}`}
+                className="h-11 w-11 shrink-0 object-contain"
+              />
+            )}
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <label htmlFor="inline-company-name" className="visually-hidden">
+                Nume firmă sau meșter
               </label>
               <input
-                id="client-address"
+                id="inline-company-name"
                 type="text"
-                autoComplete="street-address"
-                value={clientAddress}
-                onChange={(e) => setClientAddress(e.target.value)}
-                placeholder="Ex: Str. Lalelelor nr. 14, București"
-                className="min-h-11 w-full rounded-md border border-[#E2E8F0] bg-white px-3 text-base text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm"
+                value={company.name}
+                onChange={(e) => updateCompany({ name: e.target.value })}
+                placeholder="Nume firmă / Meșter"
+                className="w-full rounded bg-transparent px-1 py-0.5 text-lg font-semibold tracking-tight text-[#0F172A] placeholder:text-slate-300 hover:bg-[#F8FAFC] focus-visible:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB]"
               />
-            </div>
-          </section>
-
-          <div ref={itemsSectionRef} className="space-y-6">
-            {errors.items && (
-              <p
-                role="alert"
-                className="no-print flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {errors.items}
-              </p>
-            )}
-
-            {/* 2. Secțiunea Materiale */}
-            {renderSectionTable(
-              'material',
-              'Materiale',
-              materialLines,
-              totals.materialsSubtotal,
-              'Preț achiz.',
-              'Ex: Cablu CYY-F 3x2.5',
-              'Adaugă material',
-            )}
-
-            {/* 3. Secțiunea Manoperă */}
-            {renderSectionTable(
-              'manopera',
-              'Manoperă',
-              laborLines,
-              totals.laborSubtotal,
-              'Tarif',
-              'Ex: Montaj priză/întrerupător',
-              'Adaugă manoperă',
-            )}
-          </div>
-
-          {/* 4. Control Adaos — Zonă privată pentru meșter (ascunsă în PDF) */}
-          <section
-            aria-label="Control adaos intern"
-            className="no-print space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                <Lock className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                Calcul intern — ascuns în PDF
-              </p>
-              <span className="font-num rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-[#059669] ring-1 ring-emerald-200">
-                Adaos materiale: +{markupPercent}%
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input
-                type="range"
-                min={0}
-                max={50}
-                step={1}
-                aria-label="Procent adaos materiale"
-                value={Math.min(50, markupPercent)}
-                onChange={(e) => applyMarkupLive(Number(e.target.value))}
-                className="markup-slider h-2 flex-1 cursor-pointer"
-              />
-              <div className="flex flex-wrap items-center gap-1.5">
-                {MARKUP_SHORTCUTS.map((pct) => {
-                  const selected = markupPercent === pct;
-                  return (
-                    <button
-                      key={pct}
-                      type="button"
-                      onClick={() => applyMarkupLive(pct)}
-                      aria-pressed={selected}
-                      className={`font-num min-h-9 rounded-md border px-2.5 text-xs font-semibold transition-colors ${
-                        selected
-                          ? 'border-[#059669] bg-[#059669] text-white'
-                          : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#059669]'
-                      }`}
-                    >
-                      {pct}%
-                    </button>
-                  );
-                })}
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  aria-label="Procent adaos personalizat"
-                  value={markupInputText}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setMarkupInputText(raw);
-                    const parsed = parseDecimalInput(raw);
-                    if (Number.isFinite(parsed) && parsed >= 0) {
-                      setMarkupPercent(parsed);
-                      setItems((prev) => applyGlobalMaterialMarkup(prev, parsed));
-                    }
-                  }}
-                  onBlur={() => setMarkupInputText(String(markupPercent))}
-                  className="font-num min-h-9 w-16 rounded-md border border-[#CBD5E1] bg-white px-2 text-center text-sm font-semibold text-[#0F172A] focus-visible:border-[#059669] focus-visible:outline-none"
-                />
-              </div>
-            </div>
-
-            <dl className="grid grid-cols-3 gap-2 rounded-lg border border-[#E2E8F0] bg-white p-3 text-center text-xs">
-              <div>
-                <dt className="text-[11px] text-[#64748B]">Cost materiale</dt>
-                <dd className="font-num mt-0.5 font-semibold text-[#0F172A]">
-                  {formatCurrency(materialBaseCost)}
-                </dd>
-              </div>
-              <div className="border-x border-[#E2E8F0] px-1">
-                <dt className="text-[11px] text-[#059669]">Profit din adaos</dt>
-                <dd className="font-num mt-0.5 font-bold text-[#059669]">
-                  +{formatCurrency(materialProfit)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-[#64748B]">Preț final client</dt>
-                <dd className="font-num mt-0.5 font-bold text-[#0F172A]">
-                  {formatCurrency(totals.materialsSubtotal)}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <label htmlFor={distributeSwitchId} className="cursor-pointer text-xs text-[#0F172A]">
-                Distribuie adaosul în prețul unitar al materialelor din PDF
-                <span className="block text-[11px] text-[#64748B]">
-                  {!hideUnitPrices
-                    ? 'Activ: clientul vede prețuri unitare finale (cu adaos inclus).'
-                    : 'Dezactivat: clientul vede doar totalul pe categorie.'}
-                </span>
+              <label htmlFor="inline-company-phone" className="visually-hidden">
+                Telefon firmă sau meșter
               </label>
               <input
-                id={distributeSwitchId}
-                type="checkbox"
-                checked={!hideUnitPrices}
-                onChange={(e) => setHideUnitPrices(!e.target.checked)}
-                className="h-5 w-10 shrink-0"
-                {...({ switch: '' } as Record<string, string>)}
+                id="inline-company-phone"
+                type="tel"
+                inputMode="tel"
+                value={company.phone}
+                onChange={(e) => updateCompany({ phone: e.target.value })}
+                placeholder="Telefon contact"
+                className="font-num w-full rounded bg-transparent px-1 py-0.5 text-[13px] text-[#64748B] placeholder:text-slate-300 hover:bg-[#F8FAFC] focus-visible:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB]"
               />
             </div>
-          </section>
-
-          {/* Totaluri finale & condiții */}
-          <div className="grid grid-cols-1 gap-6 border-t border-[#E2E8F0] pt-6 sm:grid-cols-[1fr_260px]">
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <label htmlFor="quote-terms" className="block text-[11px] font-medium text-[#64748B]">
-                  Condiții de plată
-                </label>
-                <textarea
-                  id="quote-terms"
-                  rows={2}
-                  value={terms}
-                  onChange={(e) => setTerms(e.target.value)}
-                  placeholder="Ex: 50% avans materiale, 50% la finalizare."
-                  className="w-full rounded-md border border-[#E2E8F0] bg-[#F8FAFC]/50 px-3 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:bg-white focus-visible:outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="quote-notes" className="block text-[11px] font-medium text-[#64748B]">
-                  Observații (opțional)
-                </label>
-                <textarea
-                  id="quote-notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ex: Garanție lucrare 24 luni."
-                  className="w-full rounded-md border border-[#E2E8F0] bg-[#F8FAFC]/50 px-3 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:bg-white focus-visible:outline-none"
-                />
-              </div>
-            </div>
-
-            <dl className="space-y-2 text-sm sm:self-end">
-              <div className="flex justify-between">
-                <dt className="text-[#64748B]">Subtotal Materiale</dt>
-                <dd className="font-num font-medium text-[#0F172A]">
-                  {formatCurrency(totals.materialsSubtotal)}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[#64748B]">Subtotal Manoperă</dt>
-                <dd className="font-num font-medium text-[#0F172A]">
-                  {formatCurrency(totals.laborSubtotal)}
-                </dd>
-              </div>
-              {totals.isVatPayer && (
-                <>
-                  <div className="flex justify-between border-t border-[#E2E8F0] pt-2">
-                    <dt className="text-[#64748B]">Subtotal fără TVA</dt>
-                    <dd className="font-num font-medium text-[#0F172A]">
-                      {formatCurrency(totals.subtotal)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-[#64748B]">TVA ({totals.vatRate}%)</dt>
-                    <dd className="font-num font-medium text-[#0F172A]">
-                      {formatCurrency(totals.vatAmount)}
-                    </dd>
-                  </div>
-                </>
-              )}
-              <div className="flex items-baseline justify-between border-t-2 border-[#0F172A] pt-2.5">
-                <dt className="text-sm font-bold text-[#0F172A]">Total de plată</dt>
-                <dd className="font-num text-xl font-bold text-[#0F172A]">
-                  {formatCurrency(totals.total)}
-                </dd>
-              </div>
-            </dl>
           </div>
 
-          <p className="border-t border-[#E2E8F0] pt-3 text-center text-xs text-[#64748B]">
-            Ofertă valabilă până la data de{' '}
-            <span className="font-num font-medium text-[#0F172A]">
-              {validUntilFormatted}
-            </span>
-          </p>
-        </article>
+          <div className="space-y-1.5 sm:text-right">
+            <h1
+              id={headingId}
+              className="text-[11px] font-semibold tracking-[0.14em] text-[#64748B] uppercase"
+            >
+              OFERTĂ DE PREȚ{' '}
+              <span className="font-num ml-1 text-[13px] font-semibold tracking-normal text-[#0F172A]">
+                #{previewQuoteNumber}
+              </span>
+            </h1>
 
-        {/* 5. Bara fixă de jos (Sticky Footer) */}
-        <div className="no-print sticky bottom-[4.35rem] z-20 rounded-xl border border-[#E2E8F0] bg-white/95 px-4 py-3 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[#64748B]">
-                Total general de plată
-              </p>
-              <p className="font-num truncate text-xl font-bold leading-tight text-[#0F172A]">
-                {formatCurrency(totals.total)}
-              </p>
-              {totals.estimatedMarkupProfit > 0 && (
-                <p className="font-num text-[11px] font-medium text-[#059669]">
-                  Profit adaos: +{formatCurrency(totals.estimatedMarkupProfit)}
-                </p>
+            <p className="text-xs text-[#64748B]">
+              Data emiterii:{' '}
+              <span className="font-num text-[#0F172A]">{issuedDateFormatted}</span>
+            </p>
+
+            <div className="no-print flex items-center gap-2 text-xs text-[#64748B] sm:justify-end">
+              <span>Valabilitate:</span>
+              {VALIDITY_SHORTCUTS.map((days) => {
+                const selected = validityDays === days;
+                return (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => setValidityDays(days)}
+                    aria-pressed={selected}
+                    className={`font-num transition-colors ${
+                      selected
+                        ? 'font-semibold text-[#2563EB] underline decoration-[#2563EB] underline-offset-4'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {days}z
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-xs text-[#64748B]">
+              Valabilă până la{' '}
+              <span className="font-num font-medium text-[#0F172A]">
+                {validUntilFormatted}
+              </span>
+            </p>
+          </div>
+        </header>
+
+        {/* Date Client — direct pe foaie, fără chenar gri */}
+        <section className="space-y-2.5 border-t border-[#E2E8F0] pt-5">
+          <p className="text-[10px] font-semibold tracking-[0.14em] text-[#64748B] uppercase">
+            Către (Client)
+          </p>
+
+          <div className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="client-name" className="visually-hidden">
+                Nume client
+              </label>
+              <input
+                ref={clientNameRef}
+                id="client-name"
+                type="text"
+                required
+                autoComplete="name"
+                value={clientName}
+                onChange={(e) => {
+                  setClientName(e.target.value);
+                  if (errors.clientName) {
+                    setErrors((prev) => ({ ...prev, clientName: undefined }));
+                  }
+                }}
+                aria-invalid={errors.clientName ? 'true' : undefined}
+                placeholder="Nume client *"
+                className={`min-h-10 w-full border-b bg-transparent px-0.5 text-base font-medium text-[#0F172A] placeholder:font-normal placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+                  errors.clientName ? 'border-rose-500' : 'border-[#E2E8F0]'
+                }`}
+              />
+              {errors.clientName && (
+                <p className="mt-1 text-xs text-rose-600">{errors.clientName}</p>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsPreviewOpen(true)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-              >
-                <Eye className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
-                <span className="hidden sm:inline">Previzualizare</span>
-              </button>
-              <button
-                type="submit"
-                onClick={() => {
-                  openPdfAfterSaveRef.current = true;
+            <div>
+              <label htmlFor="client-phone" className="visually-hidden">
+                Telefon client
+              </label>
+              <input
+                ref={clientPhoneRef}
+                id="client-phone"
+                type="tel"
+                inputMode="tel"
+                required
+                autoComplete="tel"
+                value={clientPhone}
+                onChange={(e) => {
+                  setClientPhone(e.target.value);
+                  if (errors.clientPhone) {
+                    setErrors((prev) => ({ ...prev, clientPhone: undefined }));
+                  }
                 }}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
-              >
-                <FileDown className="h-4 w-4" aria-hidden="true" />
-                Generează PDF
-              </button>
+                aria-invalid={errors.clientPhone ? 'true' : undefined}
+                placeholder="Telefon client *"
+                className={`font-num min-h-10 w-full border-b bg-transparent px-0.5 text-base text-[#0F172A] placeholder:font-sans placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+                  errors.clientPhone ? 'border-rose-500' : 'border-[#E2E8F0]'
+                }`}
+              />
+              {errors.clientPhone && (
+                <p className="mt-1 text-xs text-rose-600">{errors.clientPhone}</p>
+              )}
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="client-address" className="visually-hidden">
+              Adresă lucrare
+            </label>
+            <input
+              id="client-address"
+              type="text"
+              autoComplete="street-address"
+              value={clientAddress}
+              onChange={(e) => setClientAddress(e.target.value)}
+              placeholder="Adresă lucrare (opțional)"
+              className="min-h-10 w-full border-b border-[#E2E8F0] bg-transparent px-0.5 text-base text-[#64748B] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:text-[#0F172A] focus-visible:outline-none sm:text-sm"
+            />
+          </div>
+        </section>
+
+        {/* 2. Materiale & 3. Manoperă */}
+        <div ref={itemsSectionRef} className="space-y-8">
+          {errors.items && (
+            <p role="alert" className="no-print text-xs font-medium text-rose-600">
+              {errors.items}
+            </p>
+          )}
+
+          {renderSection(
+            'material',
+            'Materiale',
+            materialLines,
+            totals.materialsSubtotal,
+            'Preț unit.',
+            'Ex: Cablu CYY-F 3x2.5',
+            'Adaugă material',
+          )}
+
+          {renderSection(
+            'manopera',
+            'Manoperă',
+            laborLines,
+            totals.laborSubtotal,
+            'Tarif',
+            'Ex: Montaj priză/întrerupător',
+            'Adaugă manoperă',
+          )}
+        </div>
+
+        {/* 4. Control Adaos — Bandă privată de calcul pe margine (ascunsă în PDF) */}
+        <section
+          aria-label="Control adaos intern"
+          className="no-print -mx-5 space-y-3 border-y border-dashed border-[#CBD5E1] bg-[#F1F5F9] px-5 py-4 sm:-mx-10 sm:px-10"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[#64748B] uppercase">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              Calcul intern — ascuns în PDF
+            </p>
+            <span className="font-num text-xs font-semibold text-[#059669]">
+              Adaos materiale: +{markupPercent}%
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input
+              type="range"
+              min={0}
+              max={50}
+              step={1}
+              aria-label="Procent adaos materiale"
+              value={Math.min(50, markupPercent)}
+              onChange={(e) => applyMarkupLive(Number(e.target.value))}
+              className="markup-slider h-1.5 flex-1 cursor-pointer"
+            />
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {MARKUP_SHORTCUTS.map((pct) => {
+                const selected = markupPercent === pct;
+                return (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => applyMarkupLive(pct)}
+                    aria-pressed={selected}
+                    className={`font-num px-1.5 py-1 transition-colors ${
+                      selected
+                        ? 'font-bold text-[#059669] underline decoration-[#059669] underline-offset-4'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {pct}%
+                  </button>
+                );
+              })}
+              <input
+                type="text"
+                inputMode="decimal"
+                aria-label="Procent adaos personalizat"
+                value={markupInputText}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setMarkupInputText(raw);
+                  const parsed = parseDecimalInput(raw);
+                  if (Number.isFinite(parsed) && parsed >= 0) {
+                    setMarkupPercent(parsed);
+                    setItems((prev) => applyGlobalMaterialMarkup(prev, parsed));
+                  }
+                }}
+                onBlur={() => setMarkupInputText(String(markupPercent))}
+                className="font-num w-14 border-b border-[#94A3B8] bg-transparent px-1 py-0.5 text-center text-sm font-semibold text-[#0F172A] focus-visible:border-[#059669] focus-visible:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#CBD5E1]/70 pt-2.5 text-xs">
+            <span className="text-[#64748B]">
+              Cost materiale:{' '}
+              <strong className="font-num font-semibold text-[#0F172A]">
+                {formatCurrency(materialBaseCost)}
+              </strong>
+            </span>
+            <span className="text-[#059669]">
+              Profit din adaos:{' '}
+              <strong className="font-num font-semibold">
+                +{formatCurrency(materialProfit)}
+              </strong>
+            </span>
+            <span className="text-[#64748B]">
+              Preț final client:{' '}
+              <strong className="font-num font-semibold text-[#0F172A]">
+                {formatCurrency(totals.materialsSubtotal)}
+              </strong>
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <label htmlFor={distributeSwitchId} className="cursor-pointer text-xs text-[#475569]">
+              Distribuie adaosul în prețul unitar al materialelor din PDF
+            </label>
+            <input
+              id={distributeSwitchId}
+              type="checkbox"
+              checked={!hideUnitPrices}
+              onChange={(e) => setHideUnitPrices(!e.target.checked)}
+              className="h-5 w-10 shrink-0"
+              {...({ switch: '' } as Record<string, string>)}
+            />
+          </div>
+        </section>
+
+        {/* Totaluri & Condiții — aliniate curat pe foaie */}
+        <div className="grid grid-cols-1 gap-8 pt-1 sm:grid-cols-[1fr_250px]">
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor="quote-terms"
+                className="block text-[10px] font-semibold tracking-[0.12em] text-[#64748B] uppercase"
+              >
+                Condiții de plată
+              </label>
+              <textarea
+                id="quote-terms"
+                rows={2}
+                value={terms}
+                onChange={(e) => setTerms(e.target.value)}
+                placeholder="Ex: 50% avans materiale, 50% la finalizare."
+                className="mt-1 w-full resize-none border-b border-[#E2E8F0] bg-transparent py-1 text-sm text-[#0F172A] placeholder:text-slate-300 focus-visible:border-[#2563EB] focus-visible:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="quote-notes"
+                className="block text-[10px] font-semibold tracking-[0.12em] text-[#64748B] uppercase"
+              >
+                Observații
+              </label>
+              <textarea
+                id="quote-notes"
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Opțional: durată lucrare, garanție..."
+                className="mt-1 w-full resize-none border-b border-[#E2E8F0] bg-transparent py-1 text-sm text-[#64748B] placeholder:text-slate-300 focus-visible:border-[#2563EB] focus-visible:text-[#0F172A] focus-visible:outline-none"
+              />
+            </div>
+          </div>
+
+          <dl className="space-y-2 text-[13px] sm:self-end">
+            <div className="flex justify-between">
+              <dt className="text-[#64748B]">Subtotal materiale</dt>
+              <dd className="font-num text-[#0F172A]">
+                {formatCurrency(totals.materialsSubtotal)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-[#64748B]">Subtotal manoperă</dt>
+              <dd className="font-num text-[#0F172A]">
+                {formatCurrency(totals.laborSubtotal)}
+              </dd>
+            </div>
+            {totals.isVatPayer && (
+              <>
+                <div className="flex justify-between border-t border-[#E2E8F0] pt-2">
+                  <dt className="text-[#64748B]">Subtotal fără TVA</dt>
+                  <dd className="font-num text-[#0F172A]">
+                    {formatCurrency(totals.subtotal)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#64748B]">TVA ({totals.vatRate}%)</dt>
+                  <dd className="font-num text-[#0F172A]">
+                    {formatCurrency(totals.vatAmount)}
+                  </dd>
+                </div>
+              </>
+            )}
+            <div className="flex items-baseline justify-between border-t border-[#0F172A] pt-2.5">
+              <dt className="text-sm font-semibold text-[#0F172A]">Total de plată</dt>
+              <dd className="font-num text-xl font-bold text-[#0F172A]">
+                {formatCurrency(totals.total)}
+              </dd>
+            </div>
+            {!totals.isVatPayer && (
+              <p className="text-right text-[11px] text-[#64748B]">
+                Emitent neplătitor de TVA
+              </p>
+            )}
+          </dl>
+        </div>
+
+        <footer className="border-t border-[#E2E8F0] pt-4 text-center text-[11px] text-[#64748B]">
+          Ofertă valabilă până la data de{' '}
+          <span className="font-num font-medium text-[#0F172A]">
+            {validUntilFormatted}
+          </span>
+        </footer>
+      </form>
+
+      {/* 5. Bara fixă unică de jos (Sticky Footer) */}
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="min-w-0">
+            <p className="text-[11px] text-[#64748B]">Total general de plată</p>
+            <p className="font-num truncate text-lg font-bold leading-tight text-[#0F172A] sm:text-xl">
+              {formatCurrency(totals.total)}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPreviewOpen(true)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+            >
+              <Eye className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+              <span className="hidden sm:inline">Previzualizare</span>
+            </button>
+            <button
+              type="submit"
+              form="quote-builder-form"
+              onClick={() => {
+                openPdfAfterSaveRef.current = true;
+              }}
+              className="inline-flex min-h-10 items-center rounded-md bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            >
+              Generează PDF
+            </button>
           </div>
         </div>
-      </form>
+      </div>
 
       <CatalogPickerModal
         isOpen={pickerCategory !== null}
