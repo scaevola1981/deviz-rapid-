@@ -181,20 +181,20 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+      className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
     >
       {quote && totals && (
         <div>
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
-                <FileText className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]">
+                <FileText className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h1 id={titleId} className="text-lg font-bold leading-tight text-slate-900">
+                <h1 id={titleId} className="text-base font-bold leading-tight text-[#0F172A]">
                   Exportă și trimite PDF
                 </h1>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="font-num text-xs font-medium text-[#64748B]">
                   {quote.quoteNumber} • {quote.clientName}
                 </p>
               </div>
@@ -210,30 +210,30 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
           </div>
 
           <div className="space-y-4 p-5">
-            <dl className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm">
+            <dl className="space-y-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-slate-600">Materiale</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-[#64748B]">Materiale</dt>
+                <dd className="font-num font-medium text-[#0F172A]">
                   {formatCurrency(totals.materialsSubtotal)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-slate-600">Manoperă</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-[#64748B]">Manoperă</dt>
+                <dd className="font-num font-medium text-[#0F172A]">
                   {formatCurrency(totals.laborSubtotal)}
                 </dd>
               </div>
               {totals.isVatPayer && (
                 <div className="flex items-center justify-between">
-                  <dt className="text-slate-600">TVA ({totals.vatRate}%)</dt>
-                  <dd className="font-semibold text-slate-900">
+                  <dt className="text-[#64748B]">TVA ({totals.vatRate}%)</dt>
+                  <dd className="font-num font-medium text-[#0F172A]">
                     {formatCurrency(totals.vatAmount)}
                   </dd>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-slate-200 pt-2">
-                <dt className="font-bold text-slate-900">Total client</dt>
-                <dd className="text-lg font-extrabold text-slate-900">
+              <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-2">
+                <dt className="font-bold text-[#0F172A]">Total client</dt>
+                <dd className="font-num text-lg font-bold text-[#0F172A]">
                   {formatCurrency(totals.total)}
                 </dd>
               </div>
@@ -273,12 +273,12 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleShare}
-                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-base font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
               >
                 {busyAction === 'share' ? (
-                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Share2 className="h-5 w-5" aria-hidden="true" />
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
                 )}
                 Trimite pe WhatsApp / Share
               </button>
@@ -287,12 +287,12 @@ export function QuotePdfModal({ quoteId, onClose }: QuotePdfModalProps) {
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleDownload}
-                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-base font-bold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-60"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60"
               >
                 {busyAction === 'download' ? (
-                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Download className="h-5 w-5" aria-hidden="true" />
+                  <Download className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
                 )}
                 Descarcă PDF
               </button>

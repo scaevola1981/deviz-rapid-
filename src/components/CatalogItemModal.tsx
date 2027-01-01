@@ -111,7 +111,7 @@ export function CatalogItemModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleCloseEvent}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
     >
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
         <h1 id={titleId} className="text-lg font-bold text-slate-900">
@@ -247,7 +247,7 @@ export function CatalogItemModal({
               errors.basePrice ? `${priceId}-error ${priceHelpId}` : priceHelpId
             }
             placeholder="Ex: 6,50"
-            className={`min-h-12 w-full rounded-xl border px-3.5 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
+            className={`font-num min-h-11 w-full rounded-[6px] border px-3 text-base font-medium text-[#0F172A] placeholder:font-sans placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
               errors.basePrice
                 ? 'border-rose-500 bg-rose-50/40'
                 : 'border-slate-300 bg-white'
@@ -275,7 +275,7 @@ export function CatalogItemModal({
           </button>
           <button
             type="submit"
-            className="min-h-12 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="min-h-11 rounded-md bg-[#2563EB] px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
           >
             {editingItem ? 'Salvează modificările' : 'Adaugă în catalog'}
           </button>

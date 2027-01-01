@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-sans);
+}
+
+.font-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -7,7 +24,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(15 23 42 / 0.45);
   backdrop-filter: blur(2px);
 }
 
@@ -24,11 +41,11 @@ dialog::backdrop {
 }
 
 input[type="checkbox"][switch] {
-  accent-color: #1d4ed8;
+  accent-color: #2563eb;
   cursor: pointer;
 }
 
 input[type="checkbox"][switch]:focus-visible {
-  outline: 3px solid #d97706;
-  outline-offset: 4px;
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
 }

@@ -86,7 +86,7 @@ export function CatalogPickerModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="m-auto w-[calc(100%-1rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+      className="m-auto w-[calc(100%-1rem)] max-w-lg rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
     >
       <div className="flex max-h-[85dvh] flex-col">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
@@ -202,7 +202,7 @@ export function CatalogPickerModal({
                           <Icon className="h-3 w-3" aria-hidden="true" />
                           {CATEGORY_LABELS[item.category]}
                         </span>
-                        <span className="text-xs font-bold text-slate-700">
+                        <span className="font-num text-xs font-semibold text-[#0F172A]">
                           {formatCurrency(item.basePrice)} / {UNIT_LABELS[item.unit]}
                         </span>
                         {countAdded > 0 && (
@@ -217,7 +217,7 @@ export function CatalogPickerModal({
                     <button
                       type="button"
                       onClick={() => handleAdd(item)}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-blue-700 px-3.5 text-sm font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-md bg-[#2563EB] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       Adaugă

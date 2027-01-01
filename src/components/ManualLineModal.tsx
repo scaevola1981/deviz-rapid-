@@ -178,7 +178,7 @@ export function ManualLineModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-lg border border-[#E2E8F0] bg-white p-0 text-[#0F172A] shadow-lg"
     >
       <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
@@ -426,7 +426,7 @@ export function ManualLineModal({
             </button>
             <button
               type="submit"
-              className="min-h-12 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm hover:bg-blue-800"
+              className="min-h-11 rounded-md bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-blue-700"
             >
               {editingLine ? 'Actualizează linia' : 'Adaugă linia'}
             </button>

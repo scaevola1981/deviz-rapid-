@@ -168,30 +168,34 @@ export function CompanyScreen() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-labelledby={headingId}
+        className="rounded-lg border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      >
+        <div className="flex items-center gap-3 border-b border-[#E2E8F0] p-4 sm:p-6">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 id={headingId} className="text-xl font-bold tracking-tight text-slate-900">
+            <h1 id={headingId} className="text-lg font-bold tracking-tight text-[#0F172A]">
               Profil Firmă
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-xs text-[#64748B]">
               Datele de identificare, logo-ul și regimul TVA pentru devizele PDF.
             </p>
           </div>
         </div>
-      </div>
 
-      <form onSubmit={handleSubmit} noValidate aria-labelledby={headingId} className="space-y-4">
-        <fieldset className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <legend className="px-1 text-sm font-bold text-slate-900">
+        <fieldset className="border-b border-[#E2E8F0] p-4 sm:p-6">
+          <legend className="sr-only">Logo firmă</legend>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
             Logo firmă
-          </legend>
+          </p>
 
-          <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50">
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC]">
               {logoDataUrl ? (
                 <img
                   src={logoDataUrl}
@@ -199,7 +203,7 @@ export function CompanyScreen() {
                   className="h-full w-full object-contain p-1"
                 />
               ) : (
-                <span className="text-xl font-bold text-slate-400" aria-hidden="true">
+                <span className="text-lg font-bold text-[#94A3B8]" aria-hidden="true">
                   {getCompanyInitials(name)}
                 </span>
               )}
@@ -217,9 +221,9 @@ export function CompanyScreen() {
                 />
                 <label
                   htmlFor={logoInputId}
-                  className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-700"
+                  className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2563EB]"
                 >
-                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                  <ImagePlus className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
                   {isProcessingLogo
                     ? 'Se procesează...'
                     : logoDataUrl
@@ -231,7 +235,7 @@ export function CompanyScreen() {
                   <button
                     type="button"
                     onClick={handleRemoveLogo}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-rose-200 bg-white px-3.5 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                     Șterge logo
@@ -239,7 +243,7 @@ export function CompanyScreen() {
                 )}
               </div>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#64748B]">
                 PNG, JPG sau WebP (max. 5 MB). Se redimensionează automat pentru stocare rapidă offline.
               </p>
 
@@ -253,13 +257,14 @@ export function CompanyScreen() {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <legend className="px-1 text-sm font-bold text-slate-900">
+        <fieldset className="space-y-4 border-b border-[#E2E8F0] p-4 sm:p-6">
+          <legend className="sr-only">Date generale</legend>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
             Date generale
-          </legend>
+          </p>
 
           <div className="space-y-1.5">
-            <label htmlFor="company-name" className="block text-sm font-semibold text-slate-800">
+            <label htmlFor="company-name" className="block text-xs font-medium text-[#64748B]">
               Denumire firmă / PFA <span className="text-rose-600" aria-hidden="true">*</span>
             </label>
             <input
@@ -280,12 +285,12 @@ export function CompanyScreen() {
               aria-invalid={errors.name ? 'true' : undefined}
               aria-describedby={errors.name ? 'company-name-error' : undefined}
               placeholder="Ex: ElectroTerm Instal SRL"
-              className={`min-h-12 w-full rounded-xl border px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-                errors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+              className={`min-h-11 w-full rounded-[6px] border px-3 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+                errors.name ? 'border-rose-500 bg-rose-50/40' : 'border-[#CBD5E1] bg-white'
               }`}
             />
             {errors.name && (
-              <p id="company-name-error" className="text-sm font-medium text-rose-700">
+              <p id="company-name-error" className="text-xs font-medium text-rose-700">
                 {errors.name}
               </p>
             )}
@@ -293,7 +298,7 @@ export function CompanyScreen() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="company-phone" className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="company-phone" className="block text-xs font-medium text-[#64748B]">
                 Telefon <span className="text-rose-600" aria-hidden="true">*</span>
               </label>
               <input
@@ -315,20 +320,20 @@ export function CompanyScreen() {
                 aria-invalid={errors.phone ? 'true' : undefined}
                 aria-describedby={errors.phone ? 'company-phone-error' : undefined}
                 placeholder="Ex: 0740 123 456"
-                className={`min-h-12 w-full rounded-xl border px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-                  errors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+                className={`font-num min-h-11 w-full rounded-[6px] border px-3 text-base text-[#0F172A] placeholder:font-sans placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+                  errors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-[#CBD5E1] bg-white'
                 }`}
               />
               {errors.phone && (
-                <p id="company-phone-error" className="text-sm font-medium text-rose-700">
+                <p id="company-phone-error" className="text-xs font-medium text-rose-700">
                   {errors.phone}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="company-cui" className="block text-sm font-semibold text-slate-800">
-                CUI / CIF <span className="font-normal text-slate-500">(opțional)</span>
+              <label htmlFor="company-cui" className="block text-xs font-medium text-[#64748B]">
+                CUI / CIF <span className="font-normal">(opțional)</span>
               </label>
               <input
                 id="company-cui"
@@ -344,14 +349,14 @@ export function CompanyScreen() {
                   clearSavedMessage();
                 }}
                 placeholder="Ex: RO41234567"
-                className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+                className="font-num min-h-11 w-full rounded-[6px] border border-[#CBD5E1] bg-white px-3 text-base text-[#0F172A] placeholder:font-sans placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="company-email" className="block text-sm font-semibold text-slate-800">
-              Email <span className="font-normal text-slate-500">(opțional)</span>
+            <label htmlFor="company-email" className="block text-xs font-medium text-[#64748B]">
+              Email <span className="font-normal">(opțional)</span>
             </label>
             <input
               ref={emailRef}
@@ -373,29 +378,30 @@ export function CompanyScreen() {
               aria-invalid={errors.email ? 'true' : undefined}
               aria-describedby={errors.email ? 'company-email-error' : undefined}
               placeholder="Ex: contact@firma.ro"
-              className={`min-h-12 w-full rounded-xl border px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-                errors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+              className={`min-h-11 w-full rounded-[6px] border px-3 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+                errors.email ? 'border-rose-500 bg-rose-50/40' : 'border-[#CBD5E1] bg-white'
               }`}
             />
             {errors.email && (
-              <p id="company-email-error" className="text-sm font-medium text-rose-700">
+              <p id="company-email-error" className="text-xs font-medium text-rose-700">
                 {errors.email}
               </p>
             )}
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <legend className="px-1 text-sm font-bold text-slate-900">
+        <fieldset className="space-y-4 border-b border-[#E2E8F0] p-4 sm:p-6">
+          <legend className="sr-only">Regim TVA</legend>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
             Regim TVA
-          </legend>
+          </p>
 
-          <div className="flex min-h-14 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+          <div className="flex min-h-12 items-center justify-between gap-4 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
             <label htmlFor="company-vat-payer" className="flex-1 cursor-pointer">
-              <span className="block text-sm font-semibold text-slate-900">
+              <span className="block text-sm font-medium text-[#0F172A]">
                 Firmă plătitoare de TVA
               </span>
-              <span className="block text-xs text-slate-600">
+              <span className="block text-xs text-[#64748B]">
                 {isVatPayer
                   ? 'TVA se adaugă automat în totalul devizelor.'
                   : 'Ofertele sunt emise fără TVA.'}
@@ -413,14 +419,14 @@ export function CompanyScreen() {
                   setErrors((prev) => ({ ...prev, vatRate: undefined }));
                 }
               }}
-              className="h-6 w-11 shrink-0"
+              className="h-5 w-10 shrink-0"
               {...({ switch: '' } as Record<string, string>)}
             />
           </div>
 
           {isVatPayer && (
             <div className="space-y-2">
-              <label htmlFor="company-vat-rate" className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="company-vat-rate" className="block text-xs font-medium text-[#64748B]">
                 Cotă TVA (%)
               </label>
               <div className="flex flex-wrap items-center gap-2">
@@ -439,8 +445,8 @@ export function CompanyScreen() {
                   onBlur={() => validateSingleField('vatRate')}
                   aria-invalid={errors.vatRate ? 'true' : undefined}
                   aria-describedby={errors.vatRate ? 'company-vat-rate-error' : undefined}
-                  className={`min-h-12 w-28 rounded-xl border px-3.5 text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
-                    errors.vatRate ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
+                  className={`font-num min-h-11 w-28 rounded-[6px] border px-3 text-base font-medium text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
+                    errors.vatRate ? 'border-rose-500 bg-rose-50/40' : 'border-[#CBD5E1] bg-white'
                   }`}
                 />
                 {QUICK_VAT_RATES.map((rate) => {
@@ -455,10 +461,10 @@ export function CompanyScreen() {
                         clearSavedMessage();
                       }}
                       aria-pressed={selected}
-                      className={`min-h-12 rounded-xl border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+                      className={`font-num min-h-11 rounded-md border px-4 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                         selected
-                          ? 'border-blue-700 bg-blue-700 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-[#0F172A] bg-white font-bold text-[#0F172A]'
+                          : 'border-[#CBD5E1] bg-white font-medium text-[#64748B] hover:text-[#0F172A]'
                       }`}
                     >
                       {rate}%
@@ -467,7 +473,7 @@ export function CompanyScreen() {
                 })}
               </div>
               {errors.vatRate && (
-                <p id="company-vat-rate-error" className="text-sm font-medium text-rose-700">
+                <p id="company-vat-rate-error" className="text-xs font-medium text-rose-700">
                   {errors.vatRate}
                 </p>
               )}
@@ -475,13 +481,14 @@ export function CompanyScreen() {
           )}
         </fieldset>
 
-        <fieldset className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <legend className="px-1 text-sm font-bold text-slate-900">
+        <fieldset className="space-y-4 border-b border-[#E2E8F0] p-4 sm:p-6">
+          <legend className="sr-only">Setări implicite pentru oferte</legend>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
             Setări implicite pentru oferte
-          </legend>
+          </p>
 
           <div className="space-y-1.5">
-            <label htmlFor="company-validity" className="block text-sm font-semibold text-slate-800">
+            <label htmlFor="company-validity" className="block text-xs font-medium text-[#64748B]">
               Valabilitate implicită (zile)
             </label>
             <input
@@ -504,21 +511,21 @@ export function CompanyScreen() {
               aria-describedby={
                 errors.defaultValidityDays ? 'company-validity-error' : undefined
               }
-              className={`min-h-12 w-32 rounded-xl border px-3.5 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700 ${
+              className={`font-num min-h-11 w-32 rounded-[6px] border px-3 text-base text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm ${
                 errors.defaultValidityDays
                   ? 'border-rose-500 bg-rose-50/40'
-                  : 'border-slate-300 bg-white'
+                  : 'border-[#CBD5E1] bg-white'
               }`}
             />
             {errors.defaultValidityDays && (
-              <p id="company-validity-error" className="text-sm font-medium text-rose-700">
+              <p id="company-validity-error" className="text-xs font-medium text-rose-700">
                 {errors.defaultValidityDays}
               </p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="company-terms" className="block text-sm font-semibold text-slate-800">
+            <label htmlFor="company-terms" className="block text-xs font-medium text-[#64748B]">
               Condiții implicite de plată
             </label>
             <textarea
@@ -531,30 +538,32 @@ export function CompanyScreen() {
                 clearSavedMessage();
               }}
               placeholder="Ex: 50% avans materiale, 50% la finalizarea lucrării."
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+              className="w-full rounded-[6px] border border-[#CBD5E1] bg-white px-3 py-2.5 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:border-[#2563EB] focus-visible:outline-none sm:text-sm"
             />
           </div>
         </fieldset>
 
-        <div aria-live="polite">
-          {savedMessage && (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
-            >
-              <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{savedMessage}</span>
-            </div>
-          )}
-        </div>
+        <div className="space-y-3 p-4 sm:p-6">
+          <div aria-live="polite">
+            {savedMessage && (
+              <div
+                role="status"
+                className="flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A]"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+                <span>{savedMessage}</span>
+              </div>
+            )}
+          </div>
 
-        <button
-          type="submit"
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-base font-bold text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-        >
-          <Save className="h-5 w-5" aria-hidden="true" />
-          Salvează datele firmei
-        </button>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+          >
+            <Save className="h-4 w-4" aria-hidden="true" />
+            Salvează datele firmei
+          </button>
+        </div>
       </form>
     </section>
   );
