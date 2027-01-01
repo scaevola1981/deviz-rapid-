@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BookOpen,
   EyeOff,
+  FileDown,
   Package,
   Pencil,
   Percent,
@@ -98,7 +99,11 @@ function InlineDecimalInput({
 }
 
 interface QuoteBuilderScreenProps {
-  onQuoteSaved: (quote: Quote, isEdit: boolean) => void;
+  onQuoteSaved: (
+    quote: Quote,
+    isEdit: boolean,
+    options?: { openPdf?: boolean },
+  ) => void;
 }
 
 interface FormErrors {
@@ -156,6 +161,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
   });
   const [markupFeedback, setMarkupFeedback] = useState<string | null>(null);
 
+  const openPdfAfterSaveRef = useRef(false);
   const [isCatalogPickerOpen, setIsCatalogPickerOpen] = useState(false);
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
   const [editingLine, setEditingLine] = useState<QuoteLineItem | null>(null);
@@ -275,6 +281,9 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
       return;
     }
 
+    const shouldOpenPdf = openPdfAfterSaveRef.current;
+    openPdfAfterSaveRef.current = false;
+
     if (editingQuote) {
       updateQuote(editingQuote.id, {
         clientName: clientName.trim(),
@@ -301,6 +310,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
           notes: notes.trim(),
         },
         true,
+        { openPdf: shouldOpenPdf },
       );
       return;
     }
@@ -316,7 +326,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
       terms: terms.trim(),
       notes: notes.trim(),
     });
-    onQuoteSaved(created, false);
+    onQuoteSaved(created, false, { openPdf: shouldOpenPdf });
   };
 
   return (
@@ -867,13 +877,31 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
                 Profit adaos: +{formatCurrency(totals.estimatedMarkupProfit)}
               </p>
             </div>
-            <button
-              type="submit"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              {editingQuote ? 'Salvează modificările' : 'Salvează oferta'}
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="submit"
+                onClick={() => {
+                  openPdfAfterSaveRef.current = true;
+                }}
+                aria-label="Salvează și exportă PDF"
+                title="Salvează & PDF"
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <FileDown className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Salvează &amp; PDF</span>
+                <span className="sm:hidden">PDF</span>
+              </button>
+              <button
+                type="submit"
+                onClick={() => {
+                  openPdfAfterSaveRef.current = false;
+                }}
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                <Save className="h-4 w-4" aria-hidden="true" />
+                {editingQuote ? 'Salvează' : 'Salvează'}
+              </button>
+            </div>
           </div>
         </div>
       </form>

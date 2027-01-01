@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Copy,
+  FileDown,
   FileText,
   MapPin,
   Pencil,
@@ -17,6 +18,7 @@ import type { Quote, QuoteStatus } from '../types';
 import { calculateQuoteTotals, formatCurrency } from '../utils/calculations';
 import { STATUS_BADGE_CLASSES, STATUS_LABELS } from '../utils/labels';
 import { filterQuotes } from '../utils/quoteHelpers';
+import { QuotePdfModal } from './QuotePdfModal';
 
 type StatusFilter = 'toate' | QuoteStatus;
 
@@ -25,9 +27,16 @@ const QUOTE_STATUSES: QuoteStatus[] = ['ciorna', 'trimisa', 'acceptata', 'refuza
 interface QuotesScreenProps {
   flashMessage?: string | null;
   onDismissFlash?: () => void;
+  initialPdfQuoteId?: string | null;
+  onClearInitialPdfQuote?: () => void;
 }
 
-export function QuotesScreen({ flashMessage, onDismissFlash }: QuotesScreenProps) {
+export function QuotesScreen({
+  flashMessage,
+  onDismissFlash,
+  initialPdfQuoteId,
+  onClearInitialPdfQuote,
+}: QuotesScreenProps) {
   const quotes = useAppStore((state) => state.quotes);
   const company = useAppStore((state) => state.company);
   const startNewQuote = useAppStore((state) => state.startNewQuote);
@@ -44,10 +53,20 @@ export function QuotesScreen({ flashMessage, onDismissFlash }: QuotesScreenProps
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('toate');
   const [quoteToDelete, setQuoteToDelete] = useState<Quote | null>(null);
+  const [pdfQuoteId, setPdfQuoteId] = useState<string | null>(
+    initialPdfQuoteId ?? null,
+  );
   const [localBanner, setLocalBanner] = useState<{
     message: string;
     openQuoteId?: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (initialPdfQuoteId) {
+      setPdfQuoteId(initialPdfQuoteId);
+      onClearInitialPdfQuote?.();
+    }
+  }, [initialPdfQuoteId, onClearInitialPdfQuote]);
 
   useEffect(() => {
     const dialog = deleteDialogRef.current;
@@ -384,11 +403,19 @@ export function QuotesScreen({ flashMessage, onDismissFlash }: QuotesScreenProps
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 border-t border-slate-100 pt-2.5">
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setPdfQuoteId(quote.id)}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                  >
+                    <FileDown className="h-4 w-4" aria-hidden="true" />
+                    PDF / Trimite
+                  </button>
                   <button
                     type="button"
                     onClick={() => openQuoteForEdit(quote.id)}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white transition-colors hover:bg-slate-800"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 text-sm font-bold text-white transition-colors hover:bg-slate-800"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                     Editează
@@ -396,15 +423,17 @@ export function QuotesScreen({ flashMessage, onDismissFlash }: QuotesScreenProps
                   <button
                     type="button"
                     onClick={() => handleDuplicate(quote)}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+                    aria-label={`Duplică oferta ${quote.quoteNumber}`}
+                    title="Duplică"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 transition-colors hover:bg-slate-50"
                   >
                     <Copy className="h-4 w-4" aria-hidden="true" />
-                    Duplică
                   </button>
                   <button
                     type="button"
                     onClick={() => setQuoteToDelete(quote)}
                     aria-label={`Șterge oferta ${quote.quoteNumber}`}
+                    title="Șterge"
                     className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -415,6 +444,8 @@ export function QuotesScreen({ flashMessage, onDismissFlash }: QuotesScreenProps
           })}
         </ul>
       )}
+
+      <QuotePdfModal quoteId={pdfQuoteId} onClose={() => setPdfQuoteId(null)} />
 
       <dialog
         ref={deleteDialogRef}

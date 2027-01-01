@@ -13,13 +13,19 @@ function App() {
   const setActiveTab = useAppStore((state) => state.setActiveTab);
 
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
+  const [initialPdfQuoteId, setInitialPdfQuoteId] = useState<string | null>(null);
 
-  const handleQuoteSaved = (quote: Quote, isEdit: boolean) => {
+  const handleQuoteSaved = (
+    quote: Quote,
+    isEdit: boolean,
+    options?: { openPdf?: boolean },
+  ) => {
     setFlashMessage(
       isEdit
         ? `Oferta ${quote.quoteNumber} a fost actualizată.`
         : `Oferta ${quote.quoteNumber} a fost salvată.`,
     );
+    setInitialPdfQuoteId(options?.openPdf ? quote.id : null);
     setActiveTab('oferte');
   };
 
@@ -29,6 +35,8 @@ function App() {
         <QuotesScreen
           flashMessage={flashMessage}
           onDismissFlash={() => setFlashMessage(null)}
+          initialPdfQuoteId={initialPdfQuoteId}
+          onClearInitialPdfQuote={() => setInitialPdfQuoteId(null)}
         />
       )}
       {activeTab === 'oferta-noua' && (
