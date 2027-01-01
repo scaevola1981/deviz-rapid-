@@ -1,17 +1,42 @@
+import { useState } from 'react';
 import { CatalogScreen } from './components/CatalogScreen';
 import { CompanyScreen } from './components/CompanyScreen';
 import { Layout } from './components/Layout';
-import { NewQuotePlaceholder } from './components/NewQuotePlaceholder';
-import { QuotesPlaceholder } from './components/QuotesPlaceholder';
+import { QuoteBuilderScreen } from './components/QuoteBuilderScreen';
+import { QuotesScreen } from './components/QuotesScreen';
 import { useAppStore } from './store/useAppStore';
+import type { Quote } from './types';
 
 function App() {
   const activeTab = useAppStore((state) => state.activeTab);
+  const editingQuoteId = useAppStore((state) => state.editingQuoteId);
+  const setActiveTab = useAppStore((state) => state.setActiveTab);
+
+  const [flashMessage, setFlashMessage] = useState<string | null>(null);
+
+  const handleQuoteSaved = (quote: Quote, isEdit: boolean) => {
+    setFlashMessage(
+      isEdit
+        ? `Oferta ${quote.quoteNumber} a fost actualizată.`
+        : `Oferta ${quote.quoteNumber} a fost salvată.`,
+    );
+    setActiveTab('oferte');
+  };
 
   return (
     <Layout>
-      {activeTab === 'oferte' && <QuotesPlaceholder />}
-      {activeTab === 'oferta-noua' && <NewQuotePlaceholder />}
+      {activeTab === 'oferte' && (
+        <QuotesScreen
+          flashMessage={flashMessage}
+          onDismissFlash={() => setFlashMessage(null)}
+        />
+      )}
+      {activeTab === 'oferta-noua' && (
+        <QuoteBuilderScreen
+          key={editingQuoteId ?? 'new'}
+          onQuoteSaved={handleQuoteSaved}
+        />
+      )}
       {activeTab === 'catalog' && <CatalogScreen />}
       {activeTab === 'firma' && <CompanyScreen />}
     </Layout>
