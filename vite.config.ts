@@ -4,7 +4,25 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  optimizeDeps: {
+    exclude: ['input-switch-polyfill'],
+  },
   plugins: [
+    {
+      name: 'fix-input-switch-polyfill-css-asset',
+      transform(code, id) {
+        if (
+          id.includes('input-switch-polyfill') &&
+          code.includes("import.meta.resolve('./input-switch-polyfill.css')")
+        ) {
+          return code.replace(
+            "import.meta.resolve('./input-switch-polyfill.css')",
+            "new URL('./input-switch-polyfill.css', import.meta.url).href",
+          );
+        }
+        return null;
+      },
+    },
     react(),
     tailwindcss(),
     VitePWA({
