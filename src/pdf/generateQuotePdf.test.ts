@@ -195,30 +195,6 @@ describe('createQuotePdfDocument & generateQuotePdfBlob', () => {
     expect(output.length).toBeGreaterThan(5000);
   });
 
-  it('calculează data emiterii, expirării și suportă unitatea lucrare', () => {
-    const quoteWithLucrare: Quote = {
-      ...sampleQuote,
-      items: [
-        ...sampleQuote.items,
-        {
-          id: 'i4',
-          name: 'Punere în funcțiune instalație',
-          category: 'manopera',
-          unit: 'lucrare',
-          quantity: 1,
-          baseUnitPrice: 300,
-          markupPercent: 0,
-        },
-      ],
-    };
-
-    const summary = buildQuotePdfDataSummary(quoteWithLucrare, sampleCompanyNoVat);
-    expect(summary.issuedDateFormatted).toBe('01.01.2027');
-    expect(summary.validUntilFormatted).toBe('15.01.2027');
-    expect(summary.labor.some((row) => row.unitLabel === 'lucrare')).toBe(true);
-    expect(summary.totals.laborSubtotal).toBe(525);
-  });
-
   it('generează PDF valid cu TVA activ și opțiunea hideUnitPrices = true', () => {
     const vatCompany: CompanyProfile = {
       ...sampleCompanyNoVat,

@@ -1,6 +1,6 @@
 export type ItemCategory = 'material' | 'manopera';
 
-export type MeasurementUnit = 'buc' | 'ml' | 'mp' | 'ora' | 'set' | 'lucrare';
+export type MeasurementUnit = 'buc' | 'ml' | 'mp' | 'ora' | 'set';
 
 export type QuoteStatus = 'ciorna' | 'trimisa' | 'acceptata' | 'refuzata';
 

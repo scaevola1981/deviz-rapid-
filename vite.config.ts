@@ -4,25 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  optimizeDeps: {
-    exclude: ['input-switch-polyfill'],
-  },
   plugins: [
-    {
-      name: 'fix-input-switch-polyfill-css-asset',
-      transform(code, id) {
-        if (
-          id.includes('input-switch-polyfill') &&
-          code.includes("import.meta.resolve('./input-switch-polyfill.css')")
-        ) {
-          return code.replace(
-            "import.meta.resolve('./input-switch-polyfill.css')",
-            "new URL('./input-switch-polyfill.css', import.meta.url).href",
-          );
-        }
-        return null;
-      },
-    },
     react(),
     tailwindcss(),
     VitePWA({
@@ -39,8 +21,8 @@ export default defineConfig({
         description:
           'Aplicație offline-first pentru meșteri din România: oferte și devize PDF rapid de pe telefon.',
         lang: 'ro',
-        theme_color: '#2563EB',
-        background_color: '#F8FAFC',
+        theme_color: '#0f172a',
+        background_color: '#f1f5f9',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

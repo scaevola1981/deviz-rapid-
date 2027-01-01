@@ -11,17 +11,9 @@ export const UNIT_LABELS: Record<MeasurementUnit, string> = {
   mp: 'mp',
   ora: 'oră',
   set: 'set',
-  lucrare: 'lucrare',
 };
 
-export const MEASUREMENT_UNITS: MeasurementUnit[] = [
-  'buc',
-  'ml',
-  'mp',
-  'ora',
-  'set',
-  'lucrare',
-];
+export const MEASUREMENT_UNITS: MeasurementUnit[] = ['buc', 'ml', 'mp', 'ora', 'set'];
 
 export const STATUS_LABELS: Record<QuoteStatus, string> = {
   ciorna: 'Ciornă',

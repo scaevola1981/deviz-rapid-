@@ -8,7 +8,6 @@ type PickerFilter = 'toate' | ItemCategory;
 
 interface CatalogPickerModalProps {
   isOpen: boolean;
-  initialCategory?: PickerFilter;
   catalog: CatalogItem[];
   defaultMaterialMarkup: number;
   onClose: () => void;
@@ -17,7 +16,6 @@ interface CatalogPickerModalProps {
 
 export function CatalogPickerModal({
   isOpen,
-  initialCategory = 'toate',
   catalog,
   defaultMaterialMarkup,
   onClose,
@@ -37,7 +35,7 @@ export function CatalogPickerModal({
 
     if (isOpen) {
       setQuery('');
-      setFilter(initialCategory);
+      setFilter('toate');
       setAddedCounts({});
       if (!dialog.open) {
         dialog.showModal();
@@ -45,7 +43,7 @@ export function CatalogPickerModal({
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [isOpen, initialCategory]);
+  }, [isOpen]);
 
   const totalAddedInSession = useMemo(
     () => Object.values(addedCounts).reduce((sum, count) => sum + count, 0),
@@ -204,7 +202,7 @@ export function CatalogPickerModal({
                           <Icon className="h-3 w-3" aria-hidden="true" />
                           {CATEGORY_LABELS[item.category]}
                         </span>
-                        <span className="font-num text-xs font-semibold text-[#0F172A]">
+                        <span className="text-xs font-bold text-slate-700">
                           {formatCurrency(item.basePrice)} / {UNIT_LABELS[item.unit]}
                         </span>
                         {countAdded > 0 && (
@@ -219,7 +217,7 @@ export function CatalogPickerModal({
                     <button
                       type="button"
                       onClick={() => handleAdd(item)}
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-blue-700 px-3.5 text-sm font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       Adaugă

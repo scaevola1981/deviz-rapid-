@@ -95,8 +95,8 @@ export const useAppStore = create<AppState>()(
       company: DEFAULT_COMPANY_PROFILE,
       catalog: DEMO_CATALOG_ITEMS,
       quotes: DEMO_QUOTES,
-      activeTab: 'oferta-noua',
-      editingQuoteId: DEMO_QUOTES[0]?.id ?? null,
+      activeTab: 'oferte',
+      editingQuoteId: null,
 
       setActiveTab: (tab) => set({ activeTab: tab }),
 
