@@ -33,7 +33,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       base,
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: [
         'favicon.svg',
         'icons/apple-touch-icon.png',

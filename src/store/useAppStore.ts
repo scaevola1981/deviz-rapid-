@@ -25,10 +25,12 @@ export interface AppState {
   quotes: Quote[];
   activeTab: AppTab;
   editingQuoteId: string | null;
+  lastSeenVersion: string | null;
 
   setActiveTab: (tab: AppTab) => void;
   startNewQuote: () => void;
   openQuoteForEdit: (quoteId: string) => void;
+  markUpdatesSeen: (version: string) => void;
 
   updateCompany: (updates: Partial<CompanyProfile>) => void;
 
@@ -130,6 +132,7 @@ export const useAppStore = create<AppState>()(
       quotes: DEMO_QUOTES,
       activeTab: 'oferte',
       editingQuoteId: null,
+      lastSeenVersion: null,
 
       setActiveTab: (tab) => set({ activeTab: tab }),
 
@@ -137,6 +140,8 @@ export const useAppStore = create<AppState>()(
 
       openQuoteForEdit: (quoteId) =>
         set({ editingQuoteId: quoteId, activeTab: 'oferta-noua' }),
+
+      markUpdatesSeen: (version) => set({ lastSeenVersion: version }),
 
       updateCompany: (updates) =>
         set((state) => ({
@@ -247,6 +252,7 @@ export const useAppStore = create<AppState>()(
         company: state.company,
         catalog: state.catalog,
         quotes: state.quotes,
+        lastSeenVersion: state.lastSeenVersion,
       }),
     },
   ),

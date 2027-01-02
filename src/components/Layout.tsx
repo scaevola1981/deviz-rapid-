@@ -1,6 +1,16 @@
-import type { ReactNode } from 'react';
-import { Building2, FileText, Package, PlusCircle, Wrench } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import {
+  Building2,
+  FileText,
+  Package,
+  PlusCircle,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
+import { LATEST_RELEASE_VERSION } from '../data/releases';
 import { useAppStore, type AppTab } from '../store/useAppStore';
+import { usePwaUpdates } from '../utils/pwaUpdates';
+import { UpdatesModal } from './UpdatesModal';
 
 interface LayoutProps {
   children: ReactNode;
@@ -33,6 +43,18 @@ export function Layout({ children }: LayoutProps) {
   const startNewQuote = useAppStore((state) => state.startNewQuote);
   const company = useAppStore((state) => state.company);
   const quotesCount = useAppStore((state) => state.quotes.length);
+  const lastSeenVersion = useAppStore((state) => state.lastSeenVersion);
+  const markUpdatesSeen = useAppStore((state) => state.markUpdatesSeen);
+  const { needRefresh } = usePwaUpdates();
+
+  const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
+  const hasUnreadUpdates =
+    lastSeenVersion !== LATEST_RELEASE_VERSION || needRefresh;
+
+  const handleCloseUpdates = () => {
+    markUpdatesSeen(LATEST_RELEASE_VERSION);
+    setIsUpdatesOpen(false);
+  };
 
   const handleNavClick = (tab: AppTab) => {
     if (tab === 'oferta-noua') {
@@ -60,15 +82,45 @@ export function Layout({ children }: LayoutProps) {
             </div>
           </div>
 
-          <span className="font-label shrink-0 whitespace-nowrap rounded-full border-2 border-[#B8CAE6] bg-[#F6F9FE] px-3 py-0.5 text-[14px] text-[#4A5D8A]">
-            {company.isVatPayer ? (
-              <>
-                TVA <span className="font-num">{company.vatRate}%</span>
-              </>
-            ) : (
-              'Neplătitor TVA'
-            )}
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsUpdatesOpen(true)}
+              aria-label={
+                needRefresh
+                  ? 'Actualizare nouă disponibilă — deschide noutățile'
+                  : hasUnreadUpdates
+                    ? 'Noutăți noi — deschide actualizările'
+                    : 'Actualizări și noutăți'
+              }
+              className={`relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full border-2 px-2.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B5598] ${
+                hasUnreadUpdates
+                  ? 'border-[#00246D] bg-[#E4EBFA] text-[#00246D]'
+                  : 'border-[#B8CAE6] bg-[#F6F9FE] text-[#4A5D8A] hover:border-[#00246D] hover:text-[#00246D]'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="font-label whitespace-nowrap">
+                {needRefresh ? 'Update' : 'Noutăți'}
+              </span>
+              {hasUnreadUpdates && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 border-white bg-[#BA1A1A]"
+                />
+              )}
+            </button>
+
+            <span className="font-label shrink-0 whitespace-nowrap rounded-full border-2 border-[#B8CAE6] bg-[#F6F9FE] px-2.5 py-0.5 text-[13px] text-[#4A5D8A]">
+              {company.isVatPayer ? (
+                <>
+                  TVA <span className="font-num">{company.vatRate}%</span>
+                </>
+              ) : (
+                'Neplătitor TVA'
+              )}
+            </span>
+          </div>
         </header>
 
         <main className="flex-1 px-4 py-4 pb-28">
@@ -152,6 +204,13 @@ export function Layout({ children }: LayoutProps) {
             );
           })}
         </nav>
+
+        <UpdatesModal
+          isOpen={isUpdatesOpen}
+          onClose={handleCloseUpdates}
+          latestVersion={LATEST_RELEASE_VERSION}
+          lastSeenVersion={lastSeenVersion}
+        />
       </div>
     </div>
   );

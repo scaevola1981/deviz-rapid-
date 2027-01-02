@@ -4,6 +4,7 @@ import {
   DEMO_CATALOG_ITEMS,
   DEMO_QUOTES,
 } from '../data/demoData';
+import { APP_RELEASES, LATEST_RELEASE_VERSION } from '../data/releases';
 import { normalizeSearchText, parseDecimalInput } from '../utils/labels';
 import {
   getNextQuoteNumber,
@@ -135,6 +136,7 @@ describe('useAppStore', () => {
       quotes: DEMO_QUOTES,
       activeTab: 'oferte',
       editingQuoteId: null,
+      lastSeenVersion: null,
     });
   });
 
@@ -214,5 +216,14 @@ describe('useAppStore', () => {
 
     useAppStore.getState().deleteQuote(added.id);
     expect(useAppStore.getState().quotes.find((q) => q.id === added.id)).toBeUndefined();
+  });
+
+  it('urmărește versiunea citită din jurnalul de actualizări', () => {
+    expect(APP_RELEASES.length).toBeGreaterThan(0);
+    expect(LATEST_RELEASE_VERSION).toBe(APP_RELEASES[0].version);
+    expect(useAppStore.getState().lastSeenVersion).toBeNull();
+
+    useAppStore.getState().markUpdatesSeen(LATEST_RELEASE_VERSION);
+    expect(useAppStore.getState().lastSeenVersion).toBe(LATEST_RELEASE_VERSION);
   });
 });
