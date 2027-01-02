@@ -44,31 +44,31 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 function formatWhatsAppMessage(record: TesterFeedbackRecord): string {
   const lines: string[] = [
-    `🛠️ *Feedback nou DevizRapid* (v${record.app_version ?? '?'})`,
+    `*Feedback nou DevizRapid* (v${record.app_version ?? '?'})`,
   ];
 
   if (record.tester_name) {
-    lines.push(`👤 Tester: ${record.tester_name}`);
+    lines.push(`- Tester: ${record.tester_name}`);
   }
   if (typeof record.rating === 'number') {
-    lines.push(`⭐ Rating: ${record.rating}/5`);
+    lines.push(`- Rating: ${record.rating}/5`);
   }
   if (Array.isArray(record.tested_areas) && record.tested_areas.length > 0) {
     const labels = record.tested_areas.map((id) => AREA_LABELS[id] ?? id);
-    lines.push(`📋 Testat: ${labels.join(', ')}`);
+    lines.push(`- Testat: ${labels.join(', ')}`);
   }
   if (record.what_works) {
-    lines.push(`✅ Merge bine: ${record.what_works}`);
+    lines.push(`- Merge bine: ${record.what_works}`);
   }
   if (record.what_doesnt_work) {
-    lines.push(`⚠️ Problemă: ${record.what_doesnt_work}`);
+    lines.push(`- Problema: ${record.what_doesnt_work}`);
   }
   if (record.feature_ideas) {
-    lines.push(`💡 Idee nouă: ${record.feature_ideas}`);
+    lines.push(`- Idee noua: ${record.feature_ideas}`);
   }
   if (record.device_info || record.current_tab) {
     lines.push(
-      `📱 ${record.device_info ?? 'Necunoscut'} • ${record.current_tab ?? '-'}`,
+      `- Dispozitiv: ${record.device_info ?? 'Necunoscut'} | Ecran: ${record.current_tab ?? '-'}`,
     );
   }
 
@@ -80,15 +80,15 @@ Deno.serve(async (req: Request) => {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const webhookSecret = Deno.env.get('FEEDBACK_WEBHOOK_SECRET') ?? '';
-  const providedSecret = req.headers.get('x-webhook-secret') ?? '';
+  const webhookSecret = (Deno.env.get('FEEDBACK_WEBHOOK_SECRET') ?? '').trim();
+  const providedSecret = (req.headers.get('x-webhook-secret') ?? '').trim();
 
   if (!webhookSecret || !timingSafeEqual(providedSecret, webhookSecret)) {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const phone = Deno.env.get('CALLMEBOT_PHONE') ?? '';
-  const apiKey = Deno.env.get('CALLMEBOT_APIKEY') ?? '';
+  const phone = (Deno.env.get('CALLMEBOT_PHONE') ?? '').trim();
+  const apiKey = (Deno.env.get('CALLMEBOT_APIKEY') ?? '').trim();
 
   if (!phone || !apiKey) {
     return new Response('Missing CallMeBot configuration', { status: 500 });
@@ -113,6 +113,14 @@ Deno.serve(async (req: Request) => {
     `&apikey=${encodeURIComponent(apiKey)}`;
 
   const res = await fetch(url, { method: 'GET' });
+  const rawReply = await res.text();
+  const sanitizedReply = rawReply
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 240);
+  console.log('CallMeBot status:', res.status, 'reply:', sanitizedReply);
+
   if (!res.ok) {
     return new Response(`CallMeBot error: ${res.status}`, { status: 502 });
   }
