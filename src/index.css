@@ -9,6 +9,16 @@
 }
 
 html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html,
 body {
   background-color: #edf3fc;
   color: #0f214d;

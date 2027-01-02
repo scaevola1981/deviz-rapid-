@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -31,6 +32,7 @@ import {
   createLineItemFromCatalog,
 } from '../utils/quoteHelpers';
 import { CatalogPickerModal } from './CatalogPickerModal';
+import { useLayoutBottomBarHost } from './Layout';
 import { ManualLineModal } from './ManualLineModal';
 
 const VALIDITY_SHORTCUTS = [7, 14, 30] as const;
@@ -112,6 +114,7 @@ interface FormErrors {
 }
 
 export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
+  const bottomBarHost = useLayoutBottomBarHost();
   const editingQuoteId = useAppStore((state) => state.editingQuoteId);
   const quotes = useAppStore((state) => state.quotes);
   const company = useAppStore((state) => state.company);
@@ -329,7 +332,7 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
   };
 
   return (
-    <section aria-labelledby={headingId} className="space-y-4 pb-28">
+    <section aria-labelledby={headingId} className="space-y-4">
       {/* Offer Header Card */}
       <div className="flex flex-col gap-2 rounded-xl border-2 border-[#B8CAE6] bg-white/90 p-4">
         <div className="flex items-center justify-between gap-2">
@@ -860,47 +863,54 @@ export function QuoteBuilderScreen({ onQuoteSaved }: QuoteBuilderScreenProps) {
           </dl>
         </section>
 
-        {/* Sticky Total Bar above Bottom Nav */}
-        <div className="fixed bottom-[62px] left-1/2 z-20 w-full max-w-md -translate-x-1/2 px-4 pb-2">
-          <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#3B5598] bg-white p-2.5">
-            <div className="min-w-0">
-              <p className="font-label truncate text-[12px] text-[#4A5D8A]">
-                Total client {totals.isVatPayer ? `(cu TVA ${totals.vatRate}%)` : '(fără TVA)'}
-              </p>
-              <p className="font-headline font-num truncate text-[24px] leading-tight text-[#00246D]">
-                {formatCurrency(totals.total)}
-              </p>
-              <p className="font-label font-num text-[12px] leading-none text-[#1E6B43]">
-                +{formatCurrency(totals.estimatedMarkupProfit)} adaos
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="submit"
-                onClick={() => {
-                  openPdfAfterSaveRef.current = true;
-                }}
-                aria-label="Salvează și exportă PDF"
-                title="PDF"
-                className="font-label inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border-2 border-[#3B5598] bg-white px-3 text-[15px] text-[#00246D] hover:bg-[#F6F9FE]"
-              >
-                <FileDown className="h-4 w-4" aria-hidden="true" />
-                PDF
-              </button>
-              <button
-                type="submit"
-                onClick={() => {
-                  openPdfAfterSaveRef.current = false;
-                }}
-                className="font-label inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-3.5 text-[15px] text-white hover:bg-[#1B3B8B]"
-              >
-                <Save className="h-4 w-4" aria-hidden="true" />
-                Salvează
-              </button>
-            </div>
-          </div>
-        </div>
       </form>
+
+      {/* Total Bar portaled into the locked flex slot above Bottom Nav */}
+      {bottomBarHost &&
+        createPortal(
+          <div className="border-t-2 border-dashed border-[#B8CAE6] bg-[#FDFEFF]/95 px-4 py-2 backdrop-blur">
+            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#3B5598] bg-white p-2.5">
+              <div className="min-w-0">
+                <p className="font-label truncate text-[12px] text-[#4A5D8A]">
+                  Total client {totals.isVatPayer ? `(cu TVA ${totals.vatRate}%)` : '(fără TVA)'}
+                </p>
+                <p className="font-headline font-num truncate text-[24px] leading-tight text-[#00246D]">
+                  {formatCurrency(totals.total)}
+                </p>
+                <p className="font-label font-num text-[12px] leading-none text-[#1E6B43]">
+                  +{formatCurrency(totals.estimatedMarkupProfit)} adaos
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="submit"
+                  form="quote-builder-form"
+                  onClick={() => {
+                    openPdfAfterSaveRef.current = true;
+                  }}
+                  aria-label="Salvează și exportă PDF"
+                  title="PDF"
+                  className="font-label inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border-2 border-[#3B5598] bg-white px-3 text-[15px] text-[#00246D] hover:bg-[#F6F9FE]"
+                >
+                  <FileDown className="h-4 w-4" aria-hidden="true" />
+                  PDF
+                </button>
+                <button
+                  type="submit"
+                  form="quote-builder-form"
+                  onClick={() => {
+                    openPdfAfterSaveRef.current = false;
+                  }}
+                  className="font-label inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border-2 border-[#00246D] bg-[#00246D] px-3.5 text-[15px] text-white hover:bg-[#1B3B8B]"
+                >
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  Salvează
+                </button>
+              </div>
+            </div>
+          </div>,
+          bottomBarHost,
+        )}
 
       <CatalogPickerModal
         isOpen={isCatalogPickerOpen}

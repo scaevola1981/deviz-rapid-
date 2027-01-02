@@ -1,4 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   Building2,
   FileText,
@@ -11,6 +18,12 @@ import { LATEST_RELEASE_VERSION } from '../data/releases';
 import { useAppStore, type AppTab } from '../store/useAppStore';
 import { usePwaUpdates } from '../utils/pwaUpdates';
 import { UpdatesModal } from './UpdatesModal';
+
+const LayoutBottomBarContext = createContext<HTMLDivElement | null>(null);
+
+export function useLayoutBottomBarHost(): HTMLDivElement | null {
+  return useContext(LayoutBottomBarContext);
+}
 
 interface LayoutProps {
   children: ReactNode;
@@ -39,6 +52,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export function Layout({ children }: LayoutProps) {
   const activeTab = useAppStore((state) => state.activeTab);
+  const editingQuoteId = useAppStore((state) => state.editingQuoteId);
   const setActiveTab = useAppStore((state) => state.setActiveTab);
   const startNewQuote = useAppStore((state) => state.startNewQuote);
   const company = useAppStore((state) => state.company);
@@ -47,9 +61,15 @@ export function Layout({ children }: LayoutProps) {
   const markUpdatesSeen = useAppStore((state) => state.markUpdatesSeen);
   const { needRefresh } = usePwaUpdates();
 
+  const mainRef = useRef<HTMLElement>(null);
+  const [bottomBarHost, setBottomBarHost] = useState<HTMLDivElement | null>(null);
   const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
   const hasUnreadUpdates =
     lastSeenVersion !== LATEST_RELEASE_VERSION || needRefresh;
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [activeTab, editingQuoteId]);
 
   const handleCloseUpdates = () => {
     markUpdatesSeen(LATEST_RELEASE_VERSION);
@@ -65,9 +85,10 @@ export function Layout({ children }: LayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#EDF3FC]">
-      <div className="math-paper relative mx-auto flex min-h-screen w-full max-w-md flex-col border-x border-[#B8CAE6]/60 shadow-xs">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-[#B8CAE6] bg-white/95 px-4 py-3 backdrop-blur">
+    <LayoutBottomBarContext.Provider value={bottomBarHost}>
+      <div className="h-dvh w-full overflow-hidden bg-[#EDF3FC]">
+        <div className="math-paper relative mx-auto flex h-full w-full max-w-md flex-col overflow-hidden border-x border-[#B8CAE6]/60 shadow-xs">
+          <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#B8CAE6] bg-white/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-[#3B5598] bg-[#F6F9FE] text-[#00246D]">
               <Wrench className="h-5 w-5" aria-hidden="true" />
@@ -123,13 +144,18 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-4 pb-28">
+        <main
+          ref={mainRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 pb-6"
+        >
           {children}
         </main>
 
+        <div ref={setBottomBarHost} className="z-20 shrink-0" />
+
         <nav
           aria-label="Navigare principală"
-          className="fixed bottom-0 left-1/2 z-30 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t-2 border-[#B8CAE6] bg-white pb-[env(safe-area-inset-bottom)]"
+          className="z-30 grid w-full shrink-0 grid-cols-4 border-t-2 border-[#B8CAE6] bg-white pb-[env(safe-area-inset-bottom)]"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -213,5 +239,6 @@ export function Layout({ children }: LayoutProps) {
         />
       </div>
     </div>
+    </LayoutBottomBarContext.Provider>
   );
 }
