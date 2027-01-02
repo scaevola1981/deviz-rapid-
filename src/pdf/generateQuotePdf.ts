@@ -6,7 +6,61 @@ import { UNIT_LABELS, normalizeSearchText } from '../utils/labels';
 import { ROBOTO_BOLD_BASE64, ROBOTO_REGULAR_BASE64 } from './robotoFonts';
 
 const FONT_FAMILY = 'Roboto';
-const PAGE_MARGIN = 15;
+const PAGE_MARGIN = 16;
+
+type RgbColor = [number, number, number];
+
+const PDF_COLORS = {
+  PAPER_BG: [253, 254, 255] as RgbColor,      // #FDFEFF
+  GRID_LINE: [212, 228, 244] as RgbColor,     // #D4E4F4
+  MARGIN_RED: [230, 138, 138] as RgbColor,    // #E68A8A
+  INK_PRIMARY: [0, 36, 109] as RgbColor,      // #00246D
+  INK_DARK: [15, 33, 77] as RgbColor,         // #0F214D
+  INK_MUTED: [74, 93, 138] as RgbColor,       // #4A5D8A
+  BORDER_STRONG: [59, 85, 152] as RgbColor,   // #3B5598
+  BORDER_SOFT: [184, 202, 230] as RgbColor,   // #B8CAE6
+  TINT_ACTIVE: [228, 235, 250] as RgbColor,   // #E4EBFA
+  TINT_SUBTLE: [246, 249, 254] as RgbColor,   // #F6F9FE
+  WHITE: [255, 255, 255] as RgbColor,         // #FFFFFF
+};
+
+function drawMathNotebookBackground(
+  doc: jsPDF,
+  pageWidth: number,
+  pageHeight: number,
+): void {
+  doc.setFillColor(...PDF_COLORS.PAPER_BG);
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  doc.setLineDashPattern([], 0);
+  doc.setDrawColor(...PDF_COLORS.GRID_LINE);
+  doc.setLineWidth(0.15);
+
+  for (let x = 5; x < pageWidth; x += 5) {
+    doc.line(x, 0, x, pageHeight);
+  }
+  for (let y = 5; y < pageHeight; y += 5) {
+    doc.line(0, y, pageWidth, y);
+  }
+
+  doc.setDrawColor(...PDF_COLORS.MARGIN_RED);
+  doc.setLineWidth(0.4);
+  doc.line(10.5, 0, 10.5, pageHeight);
+}
+
+function drawDashedLine(
+  doc: jsPDF,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): void {
+  doc.setDrawColor(...PDF_COLORS.BORDER_SOFT);
+  doc.setLineWidth(0.3);
+  doc.setLineDashPattern([1.6, 1.2], 0);
+  doc.line(x1, y1, x2, y2);
+  doc.setLineDashPattern([], 0);
+}
 
 export interface ClientSafePdfLine {
   index: number;
@@ -186,28 +240,48 @@ export function createQuotePdfDocument(
   const pageHeight = doc.internal.pageSize.getHeight();
   const contentWidth = pageWidth - PAGE_MARGIN * 2;
 
-  // Bandă accent sus
-  doc.setFillColor(15, 23, 42);
-  doc.rect(0, 0, pageWidth, 6, 'F');
-  doc.setFillColor(245, 158, 11);
-  doc.rect(0, 6, pageWidth, 1.5, 'F');
+  const paintedPages = new Set<number>();
+  const ensurePageBackground = () => {
+    const currentPage = doc.getCurrentPageInfo().pageNumber;
+    if (paintedPages.has(currentPage)) return;
+    paintedPages.add(currentPage);
+    drawMathNotebookBackground(doc, pageWidth, pageHeight);
+  };
 
-  let cursorY = 15;
+  ensurePageBackground();
 
-  // Antet: Firmă (stânga)
-  const logoOffsetX = drawCompanyLogo(doc, company.logoDataUrl, PAGE_MARGIN, cursorY, 18);
-  const companyTextX = PAGE_MARGIN + logoOffsetX;
+  let cursorY = 12;
+
+  // Card Antet: Firmă (stânga) + Titlu / Număr ofertă (dreapta)
+  const logoOffsetX = company.logoDataUrl ? 22 : 0;
+  const companyTextX = PAGE_MARGIN + 4.5 + logoOffsetX;
+
+  let companyLinesCount = 1;
+  if (company.cui) companyLinesCount += 1;
+  if (company.phone) companyLinesCount += 1;
+  if (company.email) companyLinesCount += 1;
+
+  const headerCardHeight = Math.max(29, 10 + companyLinesCount * 4.5);
+
+  doc.setFillColor(...PDF_COLORS.WHITE);
+  doc.setDrawColor(...PDF_COLORS.BORDER_STRONG);
+  doc.setLineWidth(0.45);
+  doc.roundedRect(PAGE_MARGIN, cursorY, contentWidth, headerCardHeight, 3, 3, 'FD');
+
+  if (company.logoDataUrl) {
+    drawCompanyLogo(doc, company.logoDataUrl, PAGE_MARGIN + 4.5, cursorY + 5, 18);
+  }
 
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(13.5);
-  doc.setTextColor(15, 23, 42);
-  doc.text(company.name || 'DevizRapid', companyTextX, cursorY + 4.5);
+  doc.setFontSize(14);
+  doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+  doc.text(company.name || 'DevizRapid', companyTextX, cursorY + 9);
 
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
+  doc.setFontSize(8.8);
+  doc.setTextColor(...PDF_COLORS.INK_MUTED);
 
-  let companyMetaY = cursorY + 9.5;
+  let companyMetaY = cursorY + 14;
   if (company.cui) {
     doc.text(`CUI / CIF: ${company.cui}`, companyTextX, companyMetaY);
     companyMetaY += 4.3;
@@ -221,66 +295,83 @@ export function createQuotePdfDocument(
     companyMetaY += 4.3;
   }
 
-  // Antet: Titlu ofertă și metadate (dreapta)
+  // Antet: Titlu ofertă, pill număr și metadate (dreapta)
+  const rightEdge = pageWidth - PAGE_MARGIN - 4.5;
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(15);
-  doc.setTextColor(29, 78, 216);
-  doc.text('OFERTĂ / DEVIZ', pageWidth - PAGE_MARGIN, cursorY + 4.5, {
+  doc.setFontSize(14.5);
+  doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+  doc.text('OFERTĂ / DEVIZ', rightEdge, cursorY + 8.5, {
     align: 'right',
   });
 
+  const numberLabel = `Nr: ${quote.quoteNumber}`;
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(15, 23, 42);
-  doc.text(`Nr: ${quote.quoteNumber}`, pageWidth - PAGE_MARGIN, cursorY + 10, {
-    align: 'right',
-  });
+  doc.setFontSize(8.8);
+  const pillWidth = Math.max(28, doc.getTextWidth(numberLabel) + 7);
+  const pillX = rightEdge - pillWidth;
+  const pillY = cursorY + 10.6;
+  doc.setFillColor(...PDF_COLORS.TINT_ACTIVE);
+  doc.setDrawColor(...PDF_COLORS.BORDER_SOFT);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(pillX, pillY, pillWidth, 5.8, 1.8, 1.8, 'FD');
+  doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+  doc.text(numberLabel, rightEdge - 3.5, pillY + 4, { align: 'right' });
 
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setFontSize(8.8);
-  doc.setTextColor(71, 85, 105);
+  doc.setFontSize(8.5);
+  doc.setTextColor(...PDF_COLORS.INK_MUTED);
   doc.text(
     `Data emiterii: ${summary.issuedDateFormatted}`,
-    pageWidth - PAGE_MARGIN,
-    cursorY + 14.5,
+    rightEdge,
+    cursorY + 20.8,
     { align: 'right' },
   );
   doc.text(
     `Valabilă până la: ${summary.validUntilFormatted} (${quote.validityDays} zile)`,
-    pageWidth - PAGE_MARGIN,
-    cursorY + 18.8,
+    rightEdge,
+    cursorY + 25,
     { align: 'right' },
   );
 
-  cursorY = Math.max(companyMetaY, cursorY + 21) + 5;
+  cursorY += headerCardHeight + 6;
 
   // Card Client
   const addressLines = quote.clientAddress
-    ? doc.splitTextToSize(`Adresă lucrare: ${quote.clientAddress}`, contentWidth - 8)
+    ? doc.splitTextToSize(`Adresă lucrare: ${quote.clientAddress}`, contentWidth - 9)
     : [];
-  const clientBoxHeight = 16 + addressLines.length * 4.2;
+  const clientBoxHeight = 19 + addressLines.length * 4.2;
 
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(226, 232, 240);
+  doc.setFillColor(...PDF_COLORS.WHITE);
+  doc.setDrawColor(...PDF_COLORS.BORDER_SOFT);
+  doc.setLineWidth(0.4);
   doc.roundedRect(PAGE_MARGIN, cursorY, contentWidth, clientBoxHeight, 2.5, 2.5, 'FD');
 
   doc.setFont(FONT_FAMILY, 'bold');
   doc.setFontSize(8);
-  doc.setTextColor(100, 116, 139);
-  doc.text('CLIENT', PAGE_MARGIN + 4, cursorY + 5);
+  doc.setTextColor(...PDF_COLORS.INK_MUTED);
+  doc.text('CLIENT', PAGE_MARGIN + 4.5, cursorY + 5);
+
+  drawDashedLine(
+    doc,
+    PAGE_MARGIN + 4.5,
+    cursorY + 6.8,
+    pageWidth - PAGE_MARGIN - 4.5,
+    cursorY + 6.8,
+  );
 
   doc.setFont(FONT_FAMILY, 'bold');
   doc.setFontSize(11);
-  doc.setTextColor(15, 23, 42);
-  doc.text(quote.clientName, PAGE_MARGIN + 4, cursorY + 10);
+  doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+  doc.text(quote.clientName, PAGE_MARGIN + 4.5, cursorY + 12);
 
   doc.setFont(FONT_FAMILY, 'normal');
   doc.setFontSize(9);
-  doc.setTextColor(51, 65, 85);
-  doc.text(`Telefon: ${quote.clientPhone}`, PAGE_MARGIN + 4, cursorY + 14.4);
+  doc.setTextColor(...PDF_COLORS.INK_DARK);
+  doc.text(`Telefon: ${quote.clientPhone}`, PAGE_MARGIN + 4.5, cursorY + 16.5);
 
   if (addressLines.length > 0) {
-    doc.text(addressLines, PAGE_MARGIN + 4, cursorY + 18.6);
+    doc.setTextColor(...PDF_COLORS.INK_MUTED);
+    doc.text(addressLines, PAGE_MARGIN + 4.5, cursorY + 20.8);
   }
 
   cursorY += clientBoxHeight + 7;
@@ -290,18 +381,21 @@ export function createQuotePdfDocument(
     subtotalLabel: string,
     rows: ClientSafePdfLine[],
     subtotalValue: number,
-    headFill: [number, number, number],
+    headFill: RgbColor,
+    headText: RgbColor,
+    headLine: RgbColor,
   ) => {
     if (rows.length === 0) return;
 
     if (cursorY > pageHeight - 45) {
       doc.addPage();
-      cursorY = 18;
+      ensurePageBackground();
+      cursorY = 16;
     }
 
     doc.setFont(FONT_FAMILY, 'bold');
     doc.setFontSize(10.5);
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
     doc.text(title, PAGE_MARGIN, cursorY);
     cursorY += 2.5;
 
@@ -326,19 +420,23 @@ export function createQuotePdfDocument(
         head: [['Nr.', 'Denumire', 'U.M.', 'Cant. / Total']],
         body,
         theme: 'grid',
+        willDrawPage: () => ensurePageBackground(),
         styles: {
           font: FONT_FAMILY,
           fontSize: 9,
-          textColor: [30, 41, 59],
+          fillColor: PDF_COLORS.WHITE,
+          textColor: PDF_COLORS.INK_DARK,
           cellPadding: 2.8,
-          lineColor: [226, 232, 240],
-          lineWidth: 0.2,
+          lineColor: PDF_COLORS.BORDER_SOFT,
+          lineWidth: 0.25,
         },
         headStyles: {
           font: FONT_FAMILY,
           fontStyle: 'bold',
           fillColor: headFill,
-          textColor: [255, 255, 255],
+          textColor: headText,
+          lineColor: headLine,
+          lineWidth: 0.25,
           fontSize: 9,
         },
         columnStyles: {
@@ -350,8 +448,8 @@ export function createQuotePdfDocument(
         didParseCell: (data) => {
           if (data.section === 'body' && data.row.index === body.length - 1) {
             data.cell.styles.fontStyle = 'bold';
-            data.cell.styles.fillColor = [241, 245, 249];
-            data.cell.styles.textColor = [15, 23, 42];
+            data.cell.styles.fillColor = PDF_COLORS.TINT_SUBTLE;
+            data.cell.styles.textColor = PDF_COLORS.INK_PRIMARY;
           }
         },
       });
@@ -380,19 +478,23 @@ export function createQuotePdfDocument(
         head: [['Nr.', 'Denumire', 'U.M.', 'Cant.', 'Preț unitar', 'Total']],
         body,
         theme: 'grid',
+        willDrawPage: () => ensurePageBackground(),
         styles: {
           font: FONT_FAMILY,
           fontSize: 8.8,
-          textColor: [30, 41, 59],
+          fillColor: PDF_COLORS.WHITE,
+          textColor: PDF_COLORS.INK_DARK,
           cellPadding: 2.6,
-          lineColor: [226, 232, 240],
-          lineWidth: 0.2,
+          lineColor: PDF_COLORS.BORDER_SOFT,
+          lineWidth: 0.25,
         },
         headStyles: {
           font: FONT_FAMILY,
           fontStyle: 'bold',
           fillColor: headFill,
-          textColor: [255, 255, 255],
+          textColor: headText,
+          lineColor: headLine,
+          lineWidth: 0.25,
           fontSize: 8.8,
         },
         columnStyles: {
@@ -406,8 +508,8 @@ export function createQuotePdfDocument(
         didParseCell: (data) => {
           if (data.section === 'body' && data.row.index === body.length - 1) {
             data.cell.styles.fontStyle = 'bold';
-            data.cell.styles.fillColor = [241, 245, 249];
-            data.cell.styles.textColor = [15, 23, 42];
+            data.cell.styles.fillColor = PDF_COLORS.TINT_SUBTLE;
+            data.cell.styles.textColor = PDF_COLORS.INK_PRIMARY;
           }
         },
       });
@@ -421,7 +523,9 @@ export function createQuotePdfDocument(
     'Subtotal Materiale',
     summary.materials,
     summary.totals.materialsSubtotal,
-    [29, 78, 216],
+    PDF_COLORS.INK_PRIMARY,
+    PDF_COLORS.WHITE,
+    PDF_COLORS.INK_PRIMARY,
   );
 
   renderCategorySection(
@@ -429,151 +533,163 @@ export function createQuotePdfDocument(
     'Subtotal Manoperă',
     summary.labor,
     summary.totals.laborSubtotal,
-    [180, 83, 9],
+    PDF_COLORS.TINT_ACTIVE,
+    PDF_COLORS.INK_PRIMARY,
+    PDF_COLORS.BORDER_STRONG,
   );
 
   // Bloc Totaluri
-  const totalsBlockHeight = summary.totals.isVatPayer ? 42 : 28;
+  const totalsCardHeight = summary.totals.isVatPayer ? 29.5 : 16.5;
+  const totalsBlockHeight = totalsCardHeight + 14;
   if (cursorY + totalsBlockHeight > pageHeight - 25) {
     doc.addPage();
-    cursorY = 18;
+    ensurePageBackground();
+    cursorY = 16;
   }
 
-  const boxWidth = 86;
+  const boxWidth = 88;
   const boxX = pageWidth - PAGE_MARGIN - boxWidth;
 
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(boxX, cursorY, boxWidth, totalsBlockHeight - 11, 2, 2, 'FD');
+  doc.setFillColor(...PDF_COLORS.WHITE);
+  doc.setDrawColor(...PDF_COLORS.BORDER_STRONG);
+  doc.setLineWidth(0.45);
+  doc.roundedRect(boxX, cursorY, boxWidth, totalsCardHeight, 2.5, 2.5, 'FD');
 
   let rowY = cursorY + 6;
   doc.setFont(FONT_FAMILY, 'normal');
   doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
+  doc.setTextColor(...PDF_COLORS.INK_MUTED);
 
-  doc.text('Total Materiale:', boxX + 4, rowY);
+  doc.text('Total Materiale:', boxX + 4.5, rowY);
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setTextColor(15, 23, 42);
-  doc.text(formatCurrency(summary.totals.materialsSubtotal), boxX + boxWidth - 4, rowY, {
+  doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+  doc.text(formatCurrency(summary.totals.materialsSubtotal), boxX + boxWidth - 4.5, rowY, {
     align: 'right',
   });
   rowY += 6;
 
   doc.setFont(FONT_FAMILY, 'normal');
-  doc.setTextColor(71, 85, 105);
-  doc.text('Total Manoperă:', boxX + 4, rowY);
+  doc.setTextColor(...PDF_COLORS.INK_MUTED);
+  doc.text('Total Manoperă:', boxX + 4.5, rowY);
   doc.setFont(FONT_FAMILY, 'bold');
-  doc.setTextColor(15, 23, 42);
-  doc.text(formatCurrency(summary.totals.laborSubtotal), boxX + boxWidth - 4, rowY, {
+  doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+  doc.text(formatCurrency(summary.totals.laborSubtotal), boxX + boxWidth - 4.5, rowY, {
     align: 'right',
   });
 
   if (summary.totals.isVatPayer) {
-    rowY += 6;
-    doc.setDrawColor(203, 213, 225);
-    doc.line(boxX + 4, rowY - 3.5, boxX + boxWidth - 4, rowY - 3.5);
+    rowY += 6.5;
+    drawDashedLine(doc, boxX + 4.5, rowY - 3.8, boxX + boxWidth - 4.5, rowY - 3.8);
 
     doc.setFont(FONT_FAMILY, 'normal');
-    doc.setTextColor(71, 85, 105);
-    doc.text('Subtotal fără TVA:', boxX + 4, rowY);
+    doc.setTextColor(...PDF_COLORS.INK_MUTED);
+    doc.text('Subtotal fără TVA:', boxX + 4.5, rowY);
     doc.setFont(FONT_FAMILY, 'bold');
-    doc.setTextColor(15, 23, 42);
-    doc.text(formatCurrency(summary.totals.subtotal), boxX + boxWidth - 4, rowY, {
+    doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+    doc.text(formatCurrency(summary.totals.subtotal), boxX + boxWidth - 4.5, rowY, {
       align: 'right',
     });
 
     rowY += 6;
     doc.setFont(FONT_FAMILY, 'normal');
-    doc.setTextColor(71, 85, 105);
-    doc.text(`TVA (${summary.totals.vatRate}%):`, boxX + 4, rowY);
+    doc.setTextColor(...PDF_COLORS.INK_MUTED);
+    doc.text(`TVA (${summary.totals.vatRate}%):`, boxX + 4.5, rowY);
     doc.setFont(FONT_FAMILY, 'bold');
-    doc.setTextColor(15, 23, 42);
-    doc.text(formatCurrency(summary.totals.vatAmount), boxX + boxWidth - 4, rowY, {
+    doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+    doc.text(formatCurrency(summary.totals.vatAmount), boxX + boxWidth - 4.5, rowY, {
       align: 'right',
     });
   }
 
-  const grandTotalY = cursorY + totalsBlockHeight - 9.5;
-  doc.setFillColor(15, 23, 42);
-  doc.roundedRect(boxX, grandTotalY, boxWidth, 12, 2, 2, 'F');
+  const grandTotalY = cursorY + totalsCardHeight + 2.5;
+  doc.setFillColor(...PDF_COLORS.INK_PRIMARY);
+  doc.setDrawColor(...PDF_COLORS.INK_PRIMARY);
+  doc.roundedRect(boxX, grandTotalY, boxWidth, 12.5, 2.5, 2.5, 'F');
 
   doc.setFont(FONT_FAMILY, 'bold');
   doc.setFontSize(9);
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(...PDF_COLORS.WHITE);
   doc.text(
     summary.totals.isVatPayer ? 'TOTAL (TVA inclus)' : 'TOTAL DE PLATĂ',
-    boxX + 4,
-    grandTotalY + 7.5,
+    boxX + 4.5,
+    grandTotalY + 7.8,
   );
-  doc.setFontSize(11);
-  doc.setTextColor(251, 191, 36);
-  doc.text(formatCurrency(summary.totals.total), boxX + boxWidth - 4, grandTotalY + 7.5, {
+  doc.setFontSize(11.5);
+  doc.setTextColor(...PDF_COLORS.WHITE);
+  doc.text(formatCurrency(summary.totals.total), boxX + boxWidth - 4.5, grandTotalY + 7.8, {
     align: 'right',
   });
 
   if (!summary.totals.isVatPayer) {
     doc.setFont(FONT_FAMILY, 'normal');
-    doc.setFontSize(7.5);
-    doc.setTextColor(100, 116, 139);
+    doc.setFontSize(7.8);
+    doc.setTextColor(...PDF_COLORS.INK_MUTED);
     doc.text(
       'Emitent neplătitor de TVA.',
       boxX + boxWidth,
-      grandTotalY + 16,
+      grandTotalY + 17,
       { align: 'right' },
     );
   }
 
   cursorY = grandTotalY + (summary.totals.isVatPayer ? 18 : 22);
 
-  // Condiții de plată și observații
+  // Condiții de plată și observații (card alb cu bordură punctată)
   const termsText = quote.terms.trim() || company.defaultTerms.trim();
   const notesText = quote.notes.trim();
 
   if (termsText || notesText) {
     const termsLines = termsText
-      ? doc.splitTextToSize(termsText, contentWidth - 4)
+      ? doc.splitTextToSize(termsText, contentWidth - 9)
       : [];
     const notesLines = notesText
-      ? doc.splitTextToSize(notesText, contentWidth - 4)
+      ? doc.splitTextToSize(notesText, contentWidth - 9)
       : [];
-    const extraHeight =
-      (termsLines.length ? 8 + termsLines.length * 4.5 : 0) +
-      (notesLines.length ? 8 + notesLines.length * 4.5 : 0);
+    const boxHeight =
+      7 +
+      (termsLines.length ? 4.8 + termsLines.length * 4.4 : 0) +
+      (termsLines.length && notesLines.length ? 3.5 : 0) +
+      (notesLines.length ? 4.8 + notesLines.length * 4.4 : 0);
 
-    if (cursorY + extraHeight > pageHeight - 18) {
+    if (cursorY + boxHeight > pageHeight - 18) {
       doc.addPage();
-      cursorY = 18;
+      ensurePageBackground();
+      cursorY = 16;
     }
 
-    doc.setDrawColor(226, 232, 240);
-    doc.line(PAGE_MARGIN, cursorY, pageWidth - PAGE_MARGIN, cursorY);
-    cursorY += 5.5;
+    doc.setFillColor(...PDF_COLORS.WHITE);
+    doc.setDrawColor(...PDF_COLORS.BORDER_SOFT);
+    doc.setLineWidth(0.4);
+    doc.setLineDashPattern([1.8, 1.2], 0);
+    doc.roundedRect(PAGE_MARGIN, cursorY, contentWidth, boxHeight, 2.5, 2.5, 'FD');
+    doc.setLineDashPattern([], 0);
 
+    let textY = cursorY + 6;
     if (termsLines.length > 0) {
       doc.setFont(FONT_FAMILY, 'bold');
       doc.setFontSize(9);
-      doc.setTextColor(15, 23, 42);
-      doc.text('Condiții de plată și valabilitate:', PAGE_MARGIN, cursorY);
-      cursorY += 4.5;
+      doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+      doc.text('Condiții de plată și valabilitate:', PAGE_MARGIN + 4.5, textY);
+      textY += 4.5;
 
       doc.setFont(FONT_FAMILY, 'normal');
       doc.setFontSize(8.8);
-      doc.setTextColor(71, 85, 105);
-      doc.text(termsLines, PAGE_MARGIN, cursorY);
-      cursorY += termsLines.length * 4.5 + 3.5;
+      doc.setTextColor(...PDF_COLORS.INK_MUTED);
+      doc.text(termsLines, PAGE_MARGIN + 4.5, textY);
+      textY += termsLines.length * 4.4 + 3.5;
     }
 
     if (notesLines.length > 0) {
       doc.setFont(FONT_FAMILY, 'bold');
       doc.setFontSize(9);
-      doc.setTextColor(15, 23, 42);
-      doc.text('Observații:', PAGE_MARGIN, cursorY);
-      cursorY += 4.5;
+      doc.setTextColor(...PDF_COLORS.INK_PRIMARY);
+      doc.text('Observații:', PAGE_MARGIN + 4.5, textY);
+      textY += 4.5;
 
       doc.setFont(FONT_FAMILY, 'normal');
       doc.setFontSize(8.8);
-      doc.setTextColor(71, 85, 105);
-      doc.text(notesLines, PAGE_MARGIN, cursorY);
+      doc.setTextColor(...PDF_COLORS.INK_MUTED);
+      doc.text(notesLines, PAGE_MARGIN + 4.5, textY);
     }
   }
 
@@ -581,9 +697,16 @@ export function createQuotePdfDocument(
   const pageCount = doc.getNumberOfPages();
   for (let page = 1; page <= pageCount; page += 1) {
     doc.setPage(page);
+    drawDashedLine(
+      doc,
+      PAGE_MARGIN,
+      pageHeight - 13,
+      pageWidth - PAGE_MARGIN,
+      pageHeight - 13,
+    );
     doc.setFont(FONT_FAMILY, 'normal');
     doc.setFontSize(7.8);
-    doc.setTextColor(148, 163, 184);
+    doc.setTextColor(...PDF_COLORS.INK_MUTED);
     doc.text(
       `Document generat cu DevizRapid • ${quote.quoteNumber}`,
       PAGE_MARGIN,
