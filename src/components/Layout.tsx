@@ -234,8 +234,6 @@ export function Layout({ children }: LayoutProps) {
         <UpdatesModal
           isOpen={isUpdatesOpen}
           onClose={handleCloseUpdates}
-          latestVersion={LATEST_RELEASE_VERSION}
-          lastSeenVersion={lastSeenVersion}
         />
       </div>
     </div>
