@@ -4,6 +4,9 @@ import {
   DEFAULT_COMPANY_PROFILE,
   DEMO_CATALOG_ITEMS,
   DEMO_QUOTES,
+  LEGACY_DEMO_CATALOG_IDS,
+  LEGACY_DEMO_QUOTE_IDS,
+  isLegacyDemoCompany,
 } from '../data/demoData';
 import type { CatalogItem, CompanyProfile, Quote, QuoteStatus } from '../types';
 import { generateQuoteNumber } from '../utils/calculations';
@@ -87,6 +90,36 @@ export function getNextQuoteNumber(
   }
 
   return generateQuoteNumber(maxSequence + 1, year);
+}
+
+export function migratePersistedState(
+  persistedState: unknown,
+  version: number,
+): unknown {
+  if (!persistedState || typeof persistedState !== 'object') {
+    return persistedState;
+  }
+
+  if (version < 2) {
+    const state = persistedState as Partial<
+      Pick<AppState, 'company' | 'catalog' | 'quotes'>
+    >;
+
+    return {
+      ...state,
+      company: isLegacyDemoCompany(state.company)
+        ? DEFAULT_COMPANY_PROFILE
+        : state.company ?? DEFAULT_COMPANY_PROFILE,
+      catalog: Array.isArray(state.catalog)
+        ? state.catalog.filter((item) => !LEGACY_DEMO_CATALOG_IDS.has(item.id))
+        : [],
+      quotes: Array.isArray(state.quotes)
+        ? state.quotes.filter((quote) => !LEGACY_DEMO_QUOTE_IDS.has(quote.id))
+        : [],
+    };
+  }
+
+  return persistedState;
 }
 
 export const useAppStore = create<AppState>()(
@@ -207,7 +240,8 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'deviz-rapid-storage-v1',
-      version: 1,
+      version: 2,
+      migrate: migratePersistedState,
       storage: createJSONStorage(getSafeStorage),
       partialize: (state) => ({
         company: state.company,

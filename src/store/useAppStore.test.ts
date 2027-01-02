@@ -4,49 +4,105 @@ import {
   DEMO_CATALOG_ITEMS,
   DEMO_QUOTES,
 } from '../data/demoData';
-import { calculateQuoteTotals } from '../utils/calculations';
 import { normalizeSearchText, parseDecimalInput } from '../utils/labels';
-import { getNextQuoteNumber, useAppStore } from './useAppStore';
+import {
+  getNextQuoteNumber,
+  migratePersistedState,
+  useAppStore,
+} from './useAppStore';
 
 describe('demoData', () => {
-  it('conține exact 15 repere realiste din materiale și manoperă', () => {
-    expect(DEMO_CATALOG_ITEMS).toHaveLength(15);
-
-    const materials = DEMO_CATALOG_ITEMS.filter((i) => i.category === 'material');
-    const labor = DEMO_CATALOG_ITEMS.filter((i) => i.category === 'manopera');
-
-    expect(materials.length).toBeGreaterThan(0);
-    expect(labor.length).toBeGreaterThan(0);
-    expect(materials.length + labor.length).toBe(15);
-
-    for (const item of DEMO_CATALOG_ITEMS) {
-      expect(item.id.length).toBeGreaterThan(0);
-      expect(item.name.trim().length).toBeGreaterThan(0);
-      expect(item.basePrice).toBeGreaterThan(0);
-    }
-
-    const units = new Set(DEMO_CATALOG_ITEMS.map((item) => item.unit));
-    expect(units).toEqual(new Set(['buc', 'ml', 'mp', 'ora', 'set']));
+  it('pornește complet curată fără date demo la prima deschidere', () => {
+    expect(DEFAULT_COMPANY_PROFILE).toEqual({
+      name: '',
+      phone: '',
+      email: '',
+      cui: '',
+      isVatPayer: false,
+      vatRate: 19,
+      defaultTerms: '',
+      defaultValidityDays: 14,
+    });
+    expect(DEMO_CATALOG_ITEMS).toEqual([]);
+    expect(DEMO_QUOTES).toEqual([]);
   });
 
-  it('conține 1 ofertă demo validă cu calcule corecte', () => {
-    expect(DEMO_QUOTES).toHaveLength(1);
-    const demo = DEMO_QUOTES[0];
-    expect(demo.quoteNumber).toBe('OF-2027-001');
+  it('migrează v1 la v2 eliminând doar datele demo și păstrând datele utilizatorului', () => {
+    const v1State = {
+      company: {
+        name: 'ElectroTerm Instal SRL',
+        phone: '0740 123 456',
+        email: 'contact@electroterminstal.ro',
+        cui: '41234567',
+        isVatPayer: false,
+        vatRate: 19,
+        defaultTerms: '50% avans',
+        defaultValidityDays: 14,
+      },
+      catalog: [
+        {
+          id: 'cat-1',
+          name: 'Cablu CYY-F 3x2.5',
+          category: 'material',
+          unit: 'ml',
+          basePrice: 6.5,
+        },
+        {
+          id: 'cat-user-1',
+          name: 'Priză personalizată',
+          category: 'material',
+          unit: 'buc',
+          basePrice: 40,
+          defaultQuantity: 3,
+        },
+      ],
+      quotes: [
+        {
+          id: 'quote-demo-1',
+          quoteNumber: 'OF-2027-001',
+          createdAt: '2027-01-01T10:00:00.000Z',
+          validityDays: 14,
+          status: 'trimisa',
+          clientName: 'Andrei Popescu',
+          clientPhone: '0722 987 654',
+          items: [],
+          hideUnitPrices: false,
+          notes: '',
+          terms: '',
+        },
+        {
+          id: 'quote-user-1',
+          quoteNumber: 'OF-2027-002',
+          createdAt: '2027-01-02T10:00:00.000Z',
+          validityDays: 14,
+          status: 'ciorna',
+          clientName: 'Client Real',
+          clientPhone: '0711 222 333',
+          items: [],
+          hideUnitPrices: false,
+          notes: '',
+          terms: '',
+        },
+      ],
+    };
 
-    const totals = calculateQuoteTotals(demo.items, {
-      isVatPayer: DEFAULT_COMPANY_PROFILE.isVatPayer,
-      vatRate: DEFAULT_COMPANY_PROFILE.vatRate,
-    });
+    const migrated = migratePersistedState(v1State, 1) as typeof v1State;
+    expect(migrated.company).toEqual(DEFAULT_COMPANY_PROFILE);
+    expect(migrated.catalog.map((i) => i.id)).toEqual(['cat-user-1']);
+    expect(migrated.quotes.map((q) => q.id)).toEqual(['quote-user-1']);
 
-    // Materiale: 25 * (6.5 * 1.2 = 7.8) = 195 + 1 * (145 * 1.2 = 174) = 369
-    // Manoperă: 350 + 6 * 45 = 620
-    expect(totals.materialsSubtotal).toBe(369);
-    expect(totals.laborSubtotal).toBe(620);
-    expect(totals.subtotal).toBe(989);
-    expect(totals.vatAmount).toBe(0);
-    expect(totals.total).toBe(989);
-    expect(totals.estimatedMarkupProfit).toBe(61.5);
+    const customCompanyState = {
+      ...v1State,
+      company: {
+        ...v1State.company,
+        name: 'Firma Mea SRL',
+      },
+    };
+    const migratedCustom = migratePersistedState(
+      customCompanyState,
+      1,
+    ) as typeof v1State;
+    expect(migratedCustom.company.name).toBe('Firma Mea SRL');
   });
 });
 
@@ -107,7 +163,7 @@ describe('useAppStore', () => {
       defaultQuantity: 25,
     });
 
-    expect(useAppStore.getState().catalog).toHaveLength(16);
+    expect(useAppStore.getState().catalog).toHaveLength(1);
     expect(useAppStore.getState().catalog[0].name).toBe('Tub copex 16mm');
     expect(useAppStore.getState().catalog[0].defaultQuantity).toBe(25);
 
@@ -123,12 +179,12 @@ describe('useAppStore', () => {
     expect(updated?.defaultQuantity).toBe(50);
 
     useAppStore.getState().deleteCatalogItem(created.id);
-    expect(useAppStore.getState().catalog).toHaveLength(15);
+    expect(useAppStore.getState().catalog).toHaveLength(0);
     expect(useAppStore.getState().catalog.find((i) => i.id === created.id)).toBeUndefined();
   });
 
   it('adaugă oferte cu numerotare secvențială, schimbă statusul, duplică și șterge', () => {
-    expect(getNextQuoteNumber(useAppStore.getState().quotes, 2027)).toBe('OF-2027-002');
+    expect(getNextQuoteNumber(useAppStore.getState().quotes, 2027)).toBe('OF-2027-001');
 
     const added = useAppStore.getState().addQuote({
       createdAt: '2027-01-02T09:00:00.000Z',
@@ -142,8 +198,8 @@ describe('useAppStore', () => {
       terms: '50% avans',
     });
 
-    expect(added.quoteNumber).toBe('OF-2027-002');
-    expect(useAppStore.getState().quotes).toHaveLength(2);
+    expect(added.quoteNumber).toBe('OF-2027-001');
+    expect(useAppStore.getState().quotes).toHaveLength(1);
 
     useAppStore.getState().updateQuoteStatus(added.id, 'acceptata');
     expect(

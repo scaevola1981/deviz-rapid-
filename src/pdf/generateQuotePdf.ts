@@ -212,8 +212,10 @@ export function createQuotePdfDocument(
     doc.text(`CUI / CIF: ${company.cui}`, companyTextX, companyMetaY);
     companyMetaY += 4.3;
   }
-  doc.text(`Telefon: ${company.phone}`, companyTextX, companyMetaY);
-  companyMetaY += 4.3;
+  if (company.phone) {
+    doc.text(`Telefon: ${company.phone}`, companyTextX, companyMetaY);
+    companyMetaY += 4.3;
+  }
   if (company.email) {
     doc.text(`Email: ${company.email}`, companyTextX, companyMetaY);
     companyMetaY += 4.3;
