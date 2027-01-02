@@ -8,7 +8,9 @@ import {
 } from 'react';
 import {
   Building2,
+  CheckCircle2,
   FileText,
+  MessageSquarePlus,
   Package,
   PlusCircle,
   Sparkles,
@@ -16,7 +18,9 @@ import {
 } from 'lucide-react';
 import { LATEST_RELEASE_VERSION } from '../data/releases';
 import { useAppStore, type AppTab } from '../store/useAppStore';
+import { TEST_AREAS } from '../utils/feedback';
 import { usePwaUpdates } from '../utils/pwaUpdates';
+import { FeedbackModal } from './FeedbackModal';
 import { UpdatesModal } from './UpdatesModal';
 
 const LayoutBottomBarContext = createContext<HTMLDivElement | null>(null);
@@ -59,11 +63,16 @@ export function Layout({ children }: LayoutProps) {
   const quotesCount = useAppStore((state) => state.quotes.length);
   const lastSeenVersion = useAppStore((state) => state.lastSeenVersion);
   const markUpdatesSeen = useAppStore((state) => state.markUpdatesSeen);
+  const testedAreas = useAppStore((state) => state.testedAreas);
+  const feedbackSubmissionsCount = useAppStore(
+    (state) => state.feedbackSubmissionsCount,
+  );
   const { needRefresh } = usePwaUpdates();
 
   const mainRef = useRef<HTMLElement>(null);
   const [bottomBarHost, setBottomBarHost] = useState<HTMLDivElement | null>(null);
   const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const hasUnreadUpdates =
     lastSeenVersion !== LATEST_RELEASE_VERSION || needRefresh;
 
@@ -143,6 +152,33 @@ export function Layout({ children }: LayoutProps) {
             </span>
           </div>
         </header>
+
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-dashed border-[#B8CAE6] bg-[#F6F9FE]/95 px-4 py-1.5">
+          <p className="font-label flex min-w-0 items-center gap-1.5 truncate text-[12px] text-[#4A5D8A]">
+            {feedbackSubmissionsCount > 0 && (
+              <CheckCircle2
+                className="h-3.5 w-3.5 shrink-0 text-[#1E6B43]"
+                aria-hidden="true"
+              />
+            )}
+            <span className="truncate">
+              Mod testare •{' '}
+              <span className="font-num text-[#00246D]">
+                {testedAreas.length}/{TEST_AREAS.length}
+              </span>{' '}
+              verificate
+            </span>
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setIsFeedbackOpen(true)}
+            className="font-label inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-[#3B5598] bg-white px-2.5 py-0.5 text-[12px] text-[#00246D] transition-colors hover:bg-[#E4EBFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B5598]"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Trimite feedback</span>
+          </button>
+        </div>
 
         <main
           ref={mainRef}
@@ -234,6 +270,12 @@ export function Layout({ children }: LayoutProps) {
         <UpdatesModal
           isOpen={isUpdatesOpen}
           onClose={handleCloseUpdates}
+        />
+
+        <FeedbackModal
+          isOpen={isFeedbackOpen}
+          onClose={() => setIsFeedbackOpen(false)}
+          currentTab={activeTab}
         />
       </div>
     </div>

@@ -10,6 +10,7 @@ import {
 } from '../data/demoData';
 import type { CatalogItem, CompanyProfile, Quote, QuoteStatus } from '../types';
 import { generateQuoteNumber } from '../utils/calculations';
+import type { TestAreaId } from '../utils/feedback';
 
 export type AppTab = 'oferte' | 'oferta-noua' | 'catalog' | 'firma';
 
@@ -26,11 +27,15 @@ export interface AppState {
   activeTab: AppTab;
   editingQuoteId: string | null;
   lastSeenVersion: string | null;
+  testedAreas: TestAreaId[];
+  feedbackSubmissionsCount: number;
 
   setActiveTab: (tab: AppTab) => void;
   startNewQuote: () => void;
   openQuoteForEdit: (quoteId: string) => void;
   markUpdatesSeen: (version: string) => void;
+  recordFeedbackSubmission: (areas: TestAreaId[]) => void;
+  setTestedAreas: (areas: TestAreaId[]) => void;
 
   updateCompany: (updates: Partial<CompanyProfile>) => void;
 
@@ -133,6 +138,8 @@ export const useAppStore = create<AppState>()(
       activeTab: 'oferte',
       editingQuoteId: null,
       lastSeenVersion: null,
+      testedAreas: [],
+      feedbackSubmissionsCount: 0,
 
       setActiveTab: (tab) => set({ activeTab: tab }),
 
@@ -142,6 +149,15 @@ export const useAppStore = create<AppState>()(
         set({ editingQuoteId: quoteId, activeTab: 'oferta-noua' }),
 
       markUpdatesSeen: (version) => set({ lastSeenVersion: version }),
+
+      recordFeedbackSubmission: (areas) =>
+        set((state) => ({
+          testedAreas: Array.from(new Set([...state.testedAreas, ...areas])),
+          feedbackSubmissionsCount: state.feedbackSubmissionsCount + 1,
+        })),
+
+      setTestedAreas: (areas) =>
+        set({ testedAreas: Array.from(new Set(areas)) }),
 
       updateCompany: (updates) =>
         set((state) => ({
@@ -253,6 +269,8 @@ export const useAppStore = create<AppState>()(
         catalog: state.catalog,
         quotes: state.quotes,
         lastSeenVersion: state.lastSeenVersion,
+        testedAreas: state.testedAreas,
+        feedbackSubmissionsCount: state.feedbackSubmissionsCount,
       }),
     },
   ),
