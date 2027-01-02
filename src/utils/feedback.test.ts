@@ -110,12 +110,12 @@ describe('submitTesterFeedback', () => {
     expect(result).toEqual({ ok: false, reason: 'not_configured' });
   });
 
-  it('trimite POST securizat INSERT-only cu Prefer: return=minimal', async () => {
+  it('trimite POST securizat INSERT-only cu cheie legacy JWT (cu Bearer)', async () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true, status: 201 });
 
     const result = await submitTesterFeedback(samplePayload, {
       supabaseUrl: 'https://example.supabase.co/',
-      supabaseAnonKey: 'public-anon-key',
+      supabaseAnonKey: 'eyJhbGciOiJIUzI1NiJ9.test',
       fetchImpl: mockFetch,
     });
 
@@ -127,8 +127,8 @@ describe('submitTesterFeedback', () => {
     expect(init.method).toBe('POST');
     expect(init.headers).toEqual({
       'Content-Type': 'application/json',
-      apikey: 'public-anon-key',
-      Authorization: 'Bearer public-anon-key',
+      apikey: 'eyJhbGciOiJIUzI1NiJ9.test',
+      Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.test',
       Prefer: 'return=minimal',
     });
 
@@ -145,6 +145,25 @@ describe('submitTesterFeedback', () => {
       device_info: 'Android • 412×915 • Browser',
       status: 'nou',
     });
+  });
+
+  it('trimite POST cu cheie sb_publishable fără header Authorization Bearer', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, status: 201 });
+
+    const result = await submitTesterFeedback(samplePayload, {
+      supabaseUrl: 'https://example.supabase.co',
+      supabaseAnonKey: 'sb_publishable_test_key',
+      fetchImpl: mockFetch,
+    });
+
+    expect(result).toEqual({ ok: true });
+    const [, init] = mockFetch.mock.calls[0];
+    expect(init.headers).toEqual({
+      'Content-Type': 'application/json',
+      apikey: 'sb_publishable_test_key',
+      Prefer: 'return=minimal',
+    });
+    expect(init.headers.Authorization).toBeUndefined();
   });
 
   it('returnează server_error pentru răspunsuri HTTP non-2xx', async () => {

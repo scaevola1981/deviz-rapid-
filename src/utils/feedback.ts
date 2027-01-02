@@ -204,15 +204,20 @@ export async function submitTesterFeedback(
 
   const fetchImpl = options?.fetchImpl ?? fetch;
 
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    apikey: supabaseAnonKey,
+    Prefer: 'return=minimal',
+  };
+
+  if (supabaseAnonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${supabaseAnonKey}`;
+  }
+
   try {
     const response = await fetchImpl(`${supabaseUrl}/rest/v1/tester_feedback`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: supabaseAnonKey,
-        Authorization: `Bearer ${supabaseAnonKey}`,
-        Prefer: 'return=minimal',
-      },
+      headers,
       body: JSON.stringify({
         tester_name: payload.testerName.trim() || null,
         tested_areas: payload.testedAreas,
