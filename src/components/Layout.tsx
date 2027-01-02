@@ -89,28 +89,64 @@ export function Layout({ children }: LayoutProps) {
                 type="button"
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative -mt-[2px] flex min-h-[60px] flex-col items-center justify-center gap-0.5 border-t-2 px-1 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#3B5598] ${
+                className={`relative flex min-h-[60px] flex-col items-center justify-center px-1 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#3B5598] ${
                   isActive
-                    ? 'border-[#00246D] text-[#00246D]'
-                    : 'border-transparent text-[#4A5D8A] hover:text-[#00246D]'
+                    ? 'text-[#00246D]'
+                    : 'text-[#4A5D8A]/85 hover:text-[#00246D]'
                 }`}
               >
-                <span className="relative inline-flex items-center justify-center">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                  {item.id === 'oferte' && quotesCount > 0 && (
-                    <span
-                      className={`font-label font-num absolute -top-1.5 -right-3.5 rounded-full border bg-white px-1.5 text-[11px] leading-tight ${
-                        isActive
-                          ? 'border-[#00246D] text-[#00246D]'
-                          : 'border-[#B8CAE6] text-[#4A5D8A]'
-                      }`}
+                <span className="relative flex h-[48px] w-full max-w-[86px] flex-col items-center justify-center gap-0.5 px-1.5">
+                  {isActive && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 96 48"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
                     >
-                      {quotesCount > 99 ? '99+' : quotesCount}
-                    </span>
+                      <path
+                        d="M 15 10 C 34 2, 74 3, 86 13 C 95 22, 91 39, 73 43 C 51 47, 17 45, 9 35 C 2 26, 6 11, 24 7"
+                        fill="#E4EBFA"
+                        fillOpacity="0.7"
+                        stroke="#00246D"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M 18 8 C 38 3, 66 4, 83 11"
+                        fill="none"
+                        stroke="#00246D"
+                        strokeWidth="1.5"
+                        strokeOpacity="0.6"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   )}
-                </span>
-                <span className="font-label max-w-full truncate text-[12px] leading-tight">
-                  {item.isPrimary ? '+ Ofertă' : item.shortLabel}
+                  <span className="relative z-10 inline-flex items-center justify-center">
+                    <Icon
+                      className="h-5 w-5"
+                      strokeWidth={isActive ? 2.4 : 1.8}
+                      aria-hidden="true"
+                    />
+                    {item.id === 'oferte' && quotesCount > 0 && (
+                      <span
+                        className={`font-label font-num absolute -top-1.5 -right-3 z-20 rounded-full border bg-white px-1.5 text-[11px] leading-tight ${
+                          isActive
+                            ? 'border-[#00246D] text-[#00246D]'
+                            : 'border-[#B8CAE6] text-[#4A5D8A]'
+                        }`}
+                      >
+                        {quotesCount > 99 ? '99+' : quotesCount}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`font-label relative z-10 max-w-full truncate text-[12px] leading-tight ${
+                      isActive ? 'font-bold text-[#00246D]' : ''
+                    }`}
+                  >
+                    {item.isPrimary ? '+ Ofertă' : item.shortLabel}
+                  </span>
                 </span>
               </button>
             );
